@@ -1,0 +1,3326 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNTANGLE — Goa Ghost-Net Operations &amp; Rescue Planner</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolygon points='16 8 14 14 8 16 10 10'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ======================== DESIGN TOKENS (ui-ux-pro-max: OLED Dark + Daylight Nautical Chart) ======================== */
+    :root {
+      --font-sans: "Fira Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Fira Code", "Cascadia Mono", Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --z-map: 1;
+      --z-ui: 10;
+      --z-header: 20;
+      --z-drawer: 40;
+      --z-modal: 50;
+      --z-toast: 60;
+      --t-fast: 160ms ease;
+    }
+
+    /* Night Watch Mode (OLED Maritime — high contrast WCAG AA/AAA) */
+    html[data-theme="dark"] {
+      --bg-app: #040b14;
+      --bg-panel: #081320;
+      --bg-card: #0d1c2e;
+      --bg-card-hi: #12263d;
+      --bg-input: #07111d;
+      --bg-overlay: rgba(4, 11, 20, 0.90);
+      --sea-a: #0c263b;
+      --sea-b: #040e1a;
+      --land-fill: #132530;
+      --land-stroke: #4c8ba1;
+      --grid-line: rgba(148, 197, 224, 0.08);
+      --border: rgba(148, 197, 224, 0.16);
+      --border-hi: rgba(148, 197, 224, 0.34);
+      --text: #f1f5f9;
+      --text-sub: #b6c8d9;
+      --text-mute: #8099b0;
+      --primary: #38bdf8;
+      --primary-ink: #041320;
+      --cta: #f97316;
+      --cta-ink: #1a0900;
+      --teal: #2dd4bf;
+      --danger: #fb7185;
+      --danger-solid: #e11d48;
+      --amber: #fbbf24;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --map-label-halo: rgba(4, 11, 20, 0.92);
+      --map-water-text: rgba(148, 197, 224, 0.22);
+      --map-land-text: rgba(203, 213, 225, 0.20);
+      --current-col: rgba(125, 211, 252, 0.28);
+    }
+
+    /* Daylight Nautical Chart Mode (for bright Goa boat decks & outdoor sun!) */
+    html[data-theme="light"] {
+      --bg-app: #edf3f8;
+      --bg-panel: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hi: #f1f5f9;
+      --bg-input: #ffffff;
+      --bg-overlay: rgba(255, 255, 255, 0.94);
+      --sea-a: #d4e8f5;
+      --sea-b: #bdd9ec;
+      --land-fill: #ece7dc;
+      --land-stroke: #64748b;
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --border: #cbd5e1;
+      --border-hi: #94a3b8;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --text-mute: #475569;
+      --primary: #0284c7;
+      --primary-ink: #ffffff;
+      --cta: #ea580c;
+      --cta-ink: #ffffff;
+      --teal: #0f766e;
+      --danger: #be123c;
+      --danger-solid: #be123c;
+      --amber: #b45309;
+      --emerald: #047857;
+      --violet: #6d28d9;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+      --map-label-halo: rgba(241, 245, 249, 0.94);
+      --map-water-text: rgba(15, 23, 42, 0.20);
+      --map-land-text: rgba(15, 23, 42, 0.24);
+      --current-col: rgba(3, 105, 161, 0.30);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessible Focus States */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    button,
+    select,
+    input[type="range"],
+    summary {
+      cursor: pointer;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ======================== TOP BAR ======================== */
+    .topbar {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: var(--z-header);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(45, 212, 191, 0.14));
+      border: 1px solid var(--border-hi);
+      color: var(--primary);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-mute);
+      font-weight: 500;
+    }
+
+    .sea-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--emerald);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .sea-chip strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .sea-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    .live-summary strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hi);
+      border-color: var(--border-hi);
+    }
+
+    .btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    .btn-cta {
+      background: var(--cta);
+      color: var(--cta-ink);
+      border-color: transparent;
+    }
+
+    .btn-cta:hover {
+      filter: brightness(1.08);
+      background: var(--cta);
+      border-color: transparent;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+      background: var(--primary);
+      border-color: transparent;
+    }
+
+    .btn-ghost-danger {
+      background: rgba(225, 29, 72, 0.12);
+      color: var(--danger);
+      border-color: rgba(225, 29, 72, 0.35);
+    }
+
+    .btn-ghost-danger:hover {
+      background: rgba(225, 29, 72, 0.22);
+    }
+
+    .btn-ghost-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .btn-ghost-ok:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .count-pill {
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .btn-top:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    /* ======================== WORKSPACE LAYOUT ======================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 416px;
+      height: calc(100vh - 56px);
+      width: 100%;
+    }
+
+    /* ======================== MAP VIEWPORT ======================== */
+    .map-stage {
+      position: relative;
+      background: radial-gradient(circle at 28% 40%, var(--sea-a) 0%, var(--sea-b) 78%);
+      overflow: hidden;
+    }
+
+    #mapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #mapCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    #mapCanvas.trace-cursor {
+      cursor: crosshair;
+    }
+
+    #mapCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* Top-Left Mode Segmented Control */
+    .map-controls-tl {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: var(--z-ui);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100% - 90px);
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-overlay);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      width: fit-content;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      transition: background-color var(--t-fast), color var(--t-fast);
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+      background: rgba(148, 197, 224, 0.10);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .seg-btn[data-mode="hindcast"].active {
+      background: var(--violet);
+      color: #ffffff;
+    }
+
+    .seg-btn[data-mode="delay"].active {
+      background: var(--cta);
+      color: var(--cta-ink);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      background: var(--teal);
+      color: #05161e;
+    }
+
+    .tab-btn.t-trace.active {
+      background: var(--purple);
+      color: #120822;
+    }
+
+    .tab-btn.t-delay.active {
+      background: var(--coral);
+      color: #1f0705;
+    }
+
+    .guide-card {
+      max-width: 465px;
+      background: var(--bg-overlay);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .guide-card.m-hind {
+      border-left-color: var(--violet);
+    }
+
+    .guide-card.m-delay {
+      border-left-color: var(--cta);
+    }
+
+    .guide-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .guide-body {
+      font-size: 11.8px;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    .preset-pills {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .preset-pills.show {
+      display: flex;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      transition: all var(--t-fast);
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .chip-btn.active {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #ffffff;
+    }
+
+    .map-banner.b-trace {
+      border-left-color: var(--purple);
+    }
+
+    .map-banner.b-delay {
+      border-left-color: var(--coral);
+    }
+
+    .banner-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .banner-body {
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      line-height: 1.38;
+    }
+
+    /* Top-Right Map Zoom & Layers */
+    .map-controls-tr {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: var(--z-ui);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .zoom-group {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-overlay);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .zoom-group button {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      border-bottom: 1px solid var(--border);
+      transition: background-color var(--t-fast);
+    }
+
+    .zoom-group button:last-child {
+      border-bottom: none;
+    }
+
+    .zoom-group button:hover {
+      background: var(--bg-card-hi);
+    }
+
+    /* Bottom Legend + Layer Toggle Bar */
+    .map-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+      z-index: var(--z-ui);
+    }
+
+    .legend-bar,
+    .layer-bar {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-overlay);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--text-sub);
+      box-shadow: var(--shadow);
+    }
+
+    .lg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sw-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sw-dash {
+      width: 15px;
+      height: 0;
+      border-top: 2.5px dashed var(--teal);
+      display: inline-block;
+    }
+
+    .layer-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-mute);
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color var(--t-fast);
+    }
+
+    .layer-toggle.on {
+      color: var(--text);
+    }
+
+    .layer-toggle .chk {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid var(--border-hi);
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .layer-toggle.on .chk {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .lg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dash-sw {
+      width: 16px;
+      height: 0;
+      border-top: 2.5px dashed var(--teal);
+      display: inline-block;
+    }
+
+    /* Interactive Map Hover Tooltip */
+    .map-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 15;
+      background: var(--bg-overlay);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      box-shadow: var(--shadow);
+      font-size: 11.5px;
+      color: var(--text);
+      min-width: 170px;
+      max-width: 240px;
+      display: none;
+    }
+
+    .map-tooltip.show {
+      display: block;
+    }
+
+    .tt-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .tt-sub {
+      color: var(--text-sub);
+      font-size: 11px;
+      line-height: 1.32;
+    }
+
+    /* Demo Story Caption Bar */
+    .story-bar {
+      position: absolute;
+      left: 14px;
+      bottom: 58px;
+      max-width: 560px;
+      width: calc(100% - 28px);
+      background: var(--bg-overlay);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      z-index: 18;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .story-bar.show {
+      display: block;
+    }
+
+    .story-step {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .story-msg {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .story-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .story-track>div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--teal), var(--cta));
+    }
+
+    .story-bar.show {
+      display: block;
+    }
+
+    .story-step {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--teal);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .story-msg {
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .story-prog {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .story-prog div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--amber), var(--coral));
+    }
+
+    /* Intro / Outro Cine Overlays (45s demo mode) */
+    .cine {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at 50% 42%, var(--sea-a), var(--bg-app));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px;
+    }
+
+    .cine.show {
+      display: flex;
+    }
+
+    .cine-k {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cta);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cine-h {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.06;
+    }
+
+    .cine-p {
+      font-size: 16px;
+      color: var(--text-sub);
+      max-width: 580px;
+      margin-top: 12px;
+      line-height: 1.48;
+    }
+
+    .cine-grid {
+      display: flex;
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .cine-kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-md);
+      padding: 13px 22px;
+    }
+
+    .cine-kpi .v {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .cine-kpi .k {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .cine-note {
+      margin-top: 20px;
+      font-size: 11px;
+      color: var(--text-mute);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      max-width: 580px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .ov-kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .ov-title {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.06;
+    }
+
+    .ov-sub {
+      font-size: 16.5px;
+      color: #c7dce4;
+      max-width: 600px;
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .ov-stats {
+      display: flex;
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .ov-box {
+      background: rgba(16, 38, 54, 0.85);
+      border: 1px solid var(--line-hi);
+      padding: 12px 20px;
+      border-radius: 10px;
+    }
+
+    .ov-box .v {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .ov-box .k {
+      font-size: 11px;
+      color: var(--ink-sub);
+      margin-top: 2px;
+    }
+
+    .ov-foot {
+      margin-top: 22px;
+      font-size: 11px;
+      color: var(--ink-mute);
+      max-width: 620px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    /* ======================== RIGHT OPERATIONS RAIL ======================== */
+    .rail {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .rail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-card);
+      flex-shrink: 0;
+    }
+
+    .rtab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--text-mute);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      transition: color var(--t-fast), border-color var(--t-fast), background-color var(--t-fast);
+    }
+
+    .rtab:hover {
+      color: var(--text);
+      background: var(--bg-card-hi);
+    }
+
+    .rtab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--bg-panel);
+    }
+
+    .rail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rail-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rail-pane.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .card.accent-primary {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .card.accent-cta {
+      border-color: rgba(249, 115, 22, 0.42);
+    }
+
+    .card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .card-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-mute);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .b-primary {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--primary);
+    }
+
+    .b-emerald {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--emerald);
+    }
+
+    .b-amber {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--amber);
+    }
+
+    .b-danger {
+      background: rgba(251, 113, 133, 0.18);
+      color: var(--danger);
+    }
+
+    .pill-teal {
+      background: rgba(45, 212, 191, 0.16);
+      color: var(--teal);
+    }
+
+    .pill-amber {
+      background: rgba(247, 183, 49, 0.18);
+      color: var(--amber);
+    }
+
+    .pill-coral {
+      background: rgba(255, 107, 94, 0.18);
+      color: var(--coral);
+    }
+
+    .pill-green {
+      background: rgba(56, 217, 150, 0.18);
+      color: var(--green);
+    }
+
+    /* Home Jetty / Vessel Filter Bar */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-mute);
+      margin-bottom: 4px;
+    }
+
+    .field select,
+    .field input,
+    .field textarea {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+    }
+
+    .field textarea {
+      height: 64px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    .big-sub {
+      font-size: 12.5px;
+      color: var(--ink-sub);
+      margin-top: 3px;
+      line-height: 1.38;
+    }
+
+    /* Hero Target Card */
+    .tgt-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .tgt-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .kpi-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .kpi {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+    }
+
+    .kpi .k {
+      font-size: 10px;
+      color: var(--text-mute);
+      font-weight: 500;
+    }
+
+    .kpi .v {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .stat-box .k {
+      font-size: 10px;
+      color: var(--ink-mute);
+    }
+
+    .stat-box .v {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dispatch-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .dispatch-box strong {
+      color: var(--primary);
+    }
+
+    .warn-strip {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 9px;
+    }
+
+    .warn-strip.show {
+      display: flex;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .action-row-2 {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px;
+    }
+
+    /* Target Queue */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .q-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      transition: border-color var(--t-fast), background-color var(--t-fast);
+    }
+
+    .q-item:hover {
+      border-color: var(--border-hi);
+      background: var(--bg-card-hi);
+    }
+
+    .q-item.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.10);
+    }
+
+    .q-item.cleared {
+      opacity: 0.48;
+    }
+
+    .q-item.recovered {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .q-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .q-rank {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-card-hi);
+      color: var(--text-sub);
+    }
+
+    .q-item.selected .q-rank {
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .q-item.recovered .q-rank {
+      background: var(--emerald);
+      color: #041310;
+    }
+
+    .q-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .q-sub {
+      font-size: 10.5px;
+      color: var(--text-mute);
+    }
+
+    .q-right {
+      text-align: right;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .btn-reset:hover {
+      color: var(--ink);
+    }
+
+    /* Delay Economics Card */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 8px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--cta);
+      height: 6px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cta);
+      min-width: 46px;
+      text-align: right;
+    }
+
+    .verdict {
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--text-sub);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Recovery Log & Impact Tab */
+    .kpi-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    .log-row .t {
+      font-weight: 600;
+    }
+
+    .log-row .s {
+      font-size: 10.5px;
+      color: var(--text-mute);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--text-mute);
+      font-size: 12px;
+      border: 1px dashed var(--border-hi);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Data & Forecast Tab */
+    .forecast-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .fc-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 10.5px;
+    }
+
+    .fc-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      margin: 2px 0;
+    }
+
+    .tech-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tech-row:last-child {
+      border-bottom: none;
+    }
+
+    .tech-row strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .queue-item:hover {
+      border-color: var(--line-hi);
+    }
+
+    .queue-item.current {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, 0.10);
+    }
+
+    .queue-item.cleared {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    /* Modal: Report Lost Net (Saves fisher's ₹60k gear!) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 16, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: var(--z-modal);
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .check-line input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--primary);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      z-index: var(--z-toast);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Sleek thin themed scrollbar for the right rail */
+    .rail-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .rail-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .rail-body::-webkit-scrollbar-thumb {
+      background: var(--border-hi);
+      border-radius: 99px;
+    }
+
+    .rail-body {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-hi) transparent;
+    }
+
+    /* Responsive Mobile/Tablet Layout */
+    @media (max-width: 980px) {
+
+      html,
+      body {
+        overflow: auto;
+      }
+
+      .sea-strip {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .map-stage {
+        height: 58vh;
+        min-height: 380px;
+      }
+
+      .rail {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        height: auto;
+        overflow: visible;
+      }
+
+      .rail-body {
+        overflow: visible;
+      }
+
+      .seg-btn {
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-sub {
+        display: none;
+      }
+
+      .top-actions .btn-label-hide {
+        display: none;
+      }
+
+      .layer-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SVG ICON SPRITE (Lucide-style, consistent 24x24 viewBox — zero emojis!) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-anchor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="5" r="3" />
+        <line x1="12" y1="22" x2="12" y2="8" />
+        <path d="M5 12H2a10 10 0 0 0 20 0h-3" />
+      </symbol>
+      <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 12l6-4" />
+      </symbol>
+      <symbol id="i-rewind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 3" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round">
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="6,4 20,12 6,20" />
+      </symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="6" width="12" height="12" rx="2" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12" />
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <polyline points="16 6 12 2 8 6" />
+        <line x1="12" y1="2" x2="12" y2="15" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" />
+        <polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="8" y1="6" x2="21" y2="6" />
+        <line x1="8" y1="12" x2="21" y2="12" />
+        <line x1="8" y1="18" x2="21" y2="18" />
+        <circle cx="4" cy="6" r="1" />
+        <circle cx="4" cy="12" r="1" />
+        <circle cx="4" cy="18" r="1" />
+      </symbol>
+      <symbol id="i-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="5" rx="9" ry="3" />
+        <path d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3" />
+        <path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <polyline points="15 3 21 3 21 9" />
+        <polyline points="9 21 3 21 3 15" />
+        <line x1="21" y1="3" x2="14" y2="10" />
+        <line x1="3" y1="21" x2="10" y2="14" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18">
+          <use href="#i-compass" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">UNTANGLE</div>
+        <div class="brand-sub">Goa Ghost-Net Planner · Live PoC</div>
+      </div>
+    </div>
+
+    <div class="sea-strip" aria-label="Live Goa ocean conditions">
+      <span class="live-badge"><span class="live-dot"></span>Live Goa Sea</span>
+      <span class="sea-sep"></span>
+      <span class="sea-chip">Current <strong id="topCurr" class="mono">--</strong></span>
+      <span class="sea-chip">Wind <strong id="topWind" class="mono">--</strong></span>
+      <span class="sea-chip">Waves <strong id="topWave" class="mono">--</strong></span>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-cta" id="btnOpenReport" aria-label="Report a lost fishing net">
+        <svg width="15" height="15">
+          <use href="#i-pin" />
+        </svg>
+        <span>Report Net</span>
+      </button>
+      <button class="btn btn-primary" id="btnAutoDemo" aria-label="Play 45 second guided walkthrough">
+        <svg width="13" height="13" id="demoIcon">
+          <use href="#i-play" />
+        </svg>
+        <span class="btn-label-hide" id="demoBtnText">45s Story</span>
+      </button>
+      <button class="btn btn-icon" id="btnTheme" title="Switch Night Watch / Daylight Chart mode (T)"
+        aria-label="Toggle light and dark theme">
+        <svg width="16" height="16" id="themeIcon">
+          <use href="#i-sun" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: INTERACTIVE GOA MAP -->
+    <section class="map-stage" aria-label="Interactive Goa coastline ghost-net map">
+      <canvas id="mapCanvas" role="img"
+        aria-label="Map of Goa and Malvan coastline showing ghost-net risk zones, drift paths, and pickup route"></canvas>
+
+      <div class="map-controls-tl">
+        <div class="seg-tabs" role="tablist" aria-label="Map analysis mode">
+          <button class="seg-btn active" role="tab" aria-selected="true" data-mode="forward" id="tabFwd">
+            <svg width="14" height="14">
+              <use href="#i-radar" />
+            </svg>
+            <span>Find Nets Today</span>
+          </button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-mode="hindcast" id="tabTrace">
+            <svg width="14" height="14">
+              <use href="#i-rewind" />
+            </svg>
+            <span>Trace Back 5 Days</span>
+          </button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-mode="delay" id="tabDelay">
+            <svg width="14" height="14">
+              <use href="#i-clock" />
+            </svg>
+            <span>Delay Impact</span>
+          </button>
+        </div>
+
+        <div class="guide-card" id="guideCard">
+          <div class="guide-title" id="guideTitle">High-risk ghost-net zones off Goa right now</div>
+          <div class="guide-body" id="guideBody">Choose your home jetty on the right to calculate fuel &amp; boat time.
+            Drag to pan, scroll to zoom, or click anywhere offshore to trace backwards 5 days.</div>
+          <div class="preset-pills" id="presetPills">
+            <button class="chip-btn active" id="preVelsao">Velsao–Mobor (101 strandings)</button>
+            <button class="chip-btn" id="preGrande">Grande Island Reef</button>
+            <button class="chip-btn" id="preBaga">Baga Beach</button>
+            <button class="chip-btn" id="btnCopyOrigin">
+              <svg width="11" height="11">
+                <use href="#i-copy" />
+              </svg>Copy Origin GPS
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-controls-tr">
+        <div class="zoom-group" aria-label="Map zoom controls">
+          <button id="btnZoomIn" title="Zoom in" aria-label="Zoom in"><svg width="16" height="16">
+              <use href="#i-plus" />
+            </svg></button>
+          <button id="btnZoomOut" title="Zoom out" aria-label="Zoom out"><svg width="16" height="16">
+              <use href="#i-minus" />
+            </svg></button>
+          <button id="btnZoomReset" title="Fit Goa coast" aria-label="Reset map view"><svg width="15" height="15">
+              <use href="#i-fit" />
+            </svg></button>
+        </div>
+      </div>
+
+      <div class="map-tooltip" id="mapTip">
+        <div class="tt-title" id="ttTitle"></div>
+        <div class="tt-sub" id="ttSub"></div>
+      </div>
+
+      <div class="story-bar" id="storyBar" aria-live="polite">
+        <div class="story-step" id="storyStep">Step 1 of 4</div>
+        <div class="story-msg" id="storyMsg"></div>
+        <div class="story-track">
+          <div id="storyFill"></div>
+        </div>
+      </div>
+
+      <div class="map-bottom">
+        <div class="legend-bar" id="legendBar"></div>
+        <div class="layer-bar" aria-label="Toggle map layers">
+          <button class="layer-toggle on" data-layer="currents" aria-pressed="true"><span class="chk"><svg width="9"
+                height="9">
+                <use href="#i-check" />
+              </svg></span>Currents</button>
+          <button class="layer-toggle on" data-layer="heat" aria-pressed="true"><span class="chk"><svg width="9"
+                height="9">
+                <use href="#i-check" />
+              </svg></span>Risk Heat</button>
+          <button class="layer-toggle" data-layer="obis" aria-pressed="false"><span class="chk"></span>Wildlife</button>
+          <button class="layer-toggle on" data-layer="reefs" aria-pressed="true"><span class="chk"><svg width="9"
+                height="9">
+                <use href="#i-check" />
+              </svg></span>Reefs</button>
+        </div>
+      </div>
+
+      <!-- 45s Guided Intro / Outro -->
+      <div class="cine" id="cineIntro">
+        <div class="cine-k">Goa Buildathon ’27 · Live-Data Feasibility PoC</div>
+        <div class="cine-h">UNTANGLE</div>
+        <div class="cine-p">Find lost fishing nets off Goa <strong>before they sink</strong>, route the cheapest safe
+          boat, trace stranding origins, and fund cleanups from recycled nylon &amp; resort CSR.</div>
+        <div class="cine-grid">
+          <div class="cine-kpi">
+            <div class="v">15.8 t</div>
+            <div class="k">Goa nets pulled (2024–26)</div>
+          </div>
+          <div class="cine-kpi">
+            <div class="v" id="introCurr">--</div>
+            <div class="k">Live Open-Meteo current</div>
+          </div>
+          <div class="cine-kpi">
+            <div class="v" id="introWave">--</div>
+            <div class="k">Live sea state</div>
+          </div>
+        </div>
+        <div class="cine-note">Round 1 Feasibility PoC — live data &amp; workflow check. Full production codebase
+          engineered fresh during the 36-hour sprint.</div>
+      </div>
+      <div class="cine" id="cineOutro">
+        <div class="cine-k">Built on Real Open Data · Ready for 36 Hours</div>
+        <div class="cine-h" style="font-size:38px;">Predict · Report · Pick Up · Recycle</div>
+        <div class="cine-p">Real Open-Meteo physics, IOC Mormugao tide validation, jetty-aware WhatsApp dispatch, 5-day
+          reverse forensics, and CSV/CSR recovery tracking.</div>
+        <div class="cine-grid">
+          <div class="cine-kpi">
+            <div class="v" style="color:var(--teal);">1-Tap</div>
+            <div class="k">WhatsApp Crew Dispatch</div>
+          </div>
+          <div class="cine-kpi">
+            <div class="v" style="color:var(--violet);">5-Day</div>
+            <div class="k">Ocean-Only Reverse Trace</div>
+          </div>
+          <div class="cine-kpi">
+            <div class="v" style="color:var(--cta);">CSV</div>
+            <div class="k">Verified CSR Recovery Log</div>
+          </div>
+        </div>
+        <div class="cine-note">Pilot: Goa + Malvan (Konkan) · Pluggable to Gulf of Mannar &amp; any Indian coast · Goa
+          Buildathon ’27</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: PRODUCTIVE OPERATIONS WORKBENCH -->
+    <aside class="rail" aria-label="Operations panel">
+      <nav class="rail-tabs" role="tablist" aria-label="Operations tools">
+        <button class="rtab active" role="tab" aria-selected="true" data-rtab="dispatch" id="rtDispatch">
+          <svg width="14" height="14">
+            <use href="#i-anchor" />
+          </svg>Dispatch
+        </button>
+        <button class="rtab" role="tab" aria-selected="false" data-rtab="log" id="rtLog">
+          <svg width="14" height="14">
+            <use href="#i-list" />
+          </svg>Log <span class="count-pill" id="logBadge">0</span>
+        </button>
+        <button class="rtab" role="tab" aria-selected="false" data-rtab="data" id="rtData">
+          <svg width="14" height="14">
+            <use href="#i-database" />
+          </svg>Data
+        </button>
+      </nav>
+
+      <div class="rail-body">
+        <!-- TAB 1: DISPATCH & PLANNER -->
+        <div class="rail-pane active" id="paneDispatch">
+          <!-- Home Jetty & Boat Planner (actually changes routes, times & diesel ₹!) -->
+          <div class="card">
+            <div class="card-kicker" style="margin-bottom:8px;">Plan From Your Jetty</div>
+            <div class="filter-grid">
+              <div class="field">
+                <label for="selJetty">Launch Jetty</label>
+                <select id="selJetty">
+                  <option value="nearest">Auto (Nearest)</option>
+                  <option value="Cutbona">Cutbona (South)</option>
+                  <option value="Malim">Malim (North)</option>
+                  <option value="Vasco">Vasco / Khariwada</option>
+                  <option value="Chapora">Chapora Estuary</option>
+                  <option value="Betul">Betul</option>
+                  <option value="Talpona">Talpona (Canacona)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="selVessel">Vessel Type</label>
+                <select id="selVessel">
+                  <option value="auto">Auto (Cheapest Safe)</option>
+                  <option value="tourist">Tourist / Dolphin Boat</option>
+                  <option value="trawler">Fishing Trawler</option>
+                  <option value="dive">Scuba Dive Boat</option>
+                  <option value="beach">Beach Cleanup Crew</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Target Action Card -->
+          <div class="card accent-primary" aria-live="polite">
+            <div class="card-hdr">
+              <span class="card-kicker">Selected Recovery Target</span>
+              <span class="badge b-primary" id="tgtBadge">Priority #1</span>
+            </div>
+            <div class="tgt-title" id="tgtTitle">--</div>
+            <div class="tgt-meta" id="tgtMeta">--</div>
+
+            <div class="kpi-3">
+              <div class="kpi">
+                <div class="k">Chance</div>
+                <div class="v" id="tgtProb" style="color:var(--danger);">--</div>
+              </div>
+              <div class="kpi">
+                <div class="k">Est. Weight</div>
+                <div class="v" id="tgtKg">--</div>
+              </div>
+              <div class="kpi">
+                <div class="k">Fuel + Op Cost</div>
+                <div class="v" id="tgtCost" style="color:var(--emerald);">--</div>
+              </div>
+            </div>
+
+            <div class="dispatch-box">
+              <span>Assign: <strong id="tgtActor">--</strong></span>
+              <span class="mono" id="tgtDist" style="font-size:11.5px;color:var(--text-sub);">--</span>
+            </div>
+            <div class="warn-strip" id="tgtWarn">
+              <svg width="14" height="14" style="flex-shrink:0">
+                <use href="#i-alert" />
+              </svg>
+              <span id="tgtWarnText"></span>
+            </div>
+
+            <div class="action-grid">
+              <button class="btn btn-ghost-ok" id="btnRecover">
+                <svg width="14" height="14">
+                  <use href="#i-check" />
+                </svg>Recovered!
+              </button>
+              <button class="btn btn-ghost-danger" id="btnMiss">
+                <svg width="14" height="14">
+                  <use href="#i-x" />
+                </svg>Empty / Skip
+              </button>
+            </div>
+            <div class="action-row-2">
+              <button class="btn btn-primary" id="btnWhatsApp">
+                <svg width="14" height="14">
+                  <use href="#i-share" />
+                </svg>Copy WhatsApp Crew Brief
+              </button>
+              <button class="btn" id="btnResetQueue" title="Restore skipped targets">Reset</button>
+            </div>
+          </div>
+
+          <!-- Compact Delay-Cost Card -->
+          <div class="card accent-cta">
+            <div class="card-hdr">
+              <span class="card-kicker">Delay-Cost Clock (Why Act Fast)</span>
+              <span class="badge b-emerald" id="delayBadge">EASY PICKUP</span>
+            </div>
+            <div class="slider-row">
+              <label for="delaySlider" style="font-size:11.5px;color:var(--text-mute);font-weight:600;">Wait</label>
+              <input type="range" id="delaySlider" min="0" max="7" step="1" value="1"
+                aria-label="Delay duration before recovering net" />
+              <span class="slider-val" id="delayVal">24h</span>
+            </div>
+            <svg id="delaySvg" viewBox="0 0 360 92" width="100%" height="92"
+              aria-label="Recovery cost vs clean nylon resale value over delay duration"></svg>
+            <div class="verdict" id="delayVerdict"></div>
+          </div>
+
+          <!-- Full Ranked Target Queue -->
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-kicker">Ranked Pickup Queue</span>
+              <span class="mono" style="font-size:10.5px;color:var(--text-mute);" id="queueSummary">12 active</span>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: RECOVERY LOG, CSR IMPACT & CSV EXPORT -->
+        <div class="rail-pane" id="paneLog">
+          <div class="card accent-primary">
+            <div class="card-kicker" style="margin-bottom:8px;">Session Recovery Impact (Saved Locally)</div>
+            <div class="kpi-2">
+              <div class="kpi">
+                <div class="k">Total Recovered</div>
+                <div class="v" id="sumKg" style="color:var(--emerald);">0 kg</div>
+              </div>
+              <div class="kpi">
+                <div class="k">Est. Diesel + Dive</div>
+                <div class="v" id="sumCost">₹0</div>
+              </div>
+              <div class="kpi">
+                <div class="k">Washed PA6 Value</div>
+                <div class="v" id="sumValue" style="color:var(--primary);">₹0</div>
+              </div>
+              <div class="kpi">
+                <div class="k">CSR Gap / Surplus</div>
+                <div class="v" id="sumGap" style="color:var(--amber);">₹0</div>
+              </div>
+            </div>
+            <div class="action-grid" style="margin-top:10px;margin-bottom:0;">
+              <button class="btn btn-primary" id="btnExportCsv">
+                <svg width="14" height="14">
+                  <use href="#i-download" />
+                </svg>Export CSV
+              </button>
+              <button class="btn" id="btnCopyCsr">
+                <svg width="14" height="14">
+                  <use href="#i-copy" />
+                </svg>CSR Receipt
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-kicker">Logged Recoveries &amp; Reports</span>
+              <button class="btn" id="btnClearLog"
+                style="padding:3px 8px;min-height:26px;font-size:10.5px;">Clear</button>
+            </div>
+            <div id="logList" style="display:flex;flex-direction:column;gap:7px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker" style="margin-bottom:6px;">Goa Recycling Chain (Reference)</div>
+            <div style="font-size:12px;color:var(--text-sub);line-height:1.48;">
+              <strong style="color:var(--text);">Cutbona / Malim / Benaulim</strong> → SHG sorting &amp; wash (removes
+              sand/barnacles) → <strong style="color:var(--text);">Margao recyclers → Chennai pelletizers</strong> (PA6
+              nylon: ₹90–₹200/kg washed vs ₹0–₹15/kg raw fouled).
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: LIVE DATA, TIDE & VALIDATION -->
+        <div class="rail-pane" id="paneData">
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-kicker">IOC Mormugao Tide vs Model</span>
+              <span class="badge b-amber">GLOSS 281</span>
+            </div>
+            <svg id="tideSvg" viewBox="0 0 360 88" width="100%" height="88"
+              aria-label="Observed Mormugao tide gauge versus Open-Meteo model"></svg>
+            <div
+              style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-mute);margin-top:4px;">
+              <span><span style="color:var(--teal);font-weight:700;">━</span> Observed gauge (marm)</span>
+              <span><span style="color:var(--amber);font-weight:700;">┅</span> Open-Meteo MSL</span>
+              <span class="mono" id="tideSpan">--</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker" style="margin-bottom:4px;">Best Safe Windows (Next 72h Snapshot)</div>
+            <div style="font-size:11.5px;color:var(--text-sub);">Derived from live Open-Meteo sea height &amp; winds:
+            </div>
+            <div class="forecast-strip" id="fcStrip"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-kicker" style="margin-bottom:8px;">Live API &amp; Model Honesty Check</div>
+            <div class="tech-row"><span>Open-Meteo Marine + Weather</span><strong id="dNodes">--</strong></div>
+            <div class="tech-row"><span>IOC Mormugao Tide Gauge</span><strong id="dIoc">--</strong></div>
+            <div class="tech-row"><span>OBIS Goa Marine Records</span><strong id="dObis">--</strong></div>
+            <div class="tech-row"><span>Spatial Check (8.5 km radius)</span><strong id="dVal">--</strong></div>
+            <div class="tech-row"><span>Coastline Geometry</span><strong>OSM Overpass (91 feat)</strong></div>
+            <div style="font-size:11px;color:var(--text-mute);margin-top:9px;line-height:1.42;">
+              <strong style="color:var(--text);">Transparent PoC Scope:</strong> Ocean currents, wind, waves, tides
+              &amp; biodiversity points are real live feeds. Gear-loss priors &amp; ₹/kg recovery figures are labeled
+              estimates (no live public Goa ghost-net sighting API exists yet). Full system built fresh during the 36h
+              sprint.
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL: REPORT LOST NET -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-hdr">
+        <div>
+          <h2 class="modal-title" id="modalTitle">Report Lost or Spotted Net</h2>
+          <p class="modal-sub">Get a live 24h drift estimate back immediately — helps recover ₹60k+ lost gear.</p>
+        </div>
+        <button class="btn btn-icon" id="btnCloseModal" aria-label="Close report dialog"><svg width="16" height="16">
+            <use href="#i-x" />
+          </svg></button>
+      </div>
+      <form class="form-stack" id="reportForm">
+        <div class="filter-grid">
+          <div class="field">
+            <label for="repPlace">Nearest Area</label>
+            <select id="repPlace">
+              <option value="15.35,73.72">Off Grande Island / Vasco</option>
+              <option value="15.16,73.85">Off Cutbona / Benaulim</option>
+              <option value="15.50,73.73">Off Malim / Calangute</option>
+              <option value="15.61,73.68">Off Chapora / Morjim</option>
+              <option value="15.04,73.88">Off Agonda / Talpona</option>
+              <option value="16.03,73.40">Off Malvan Reef</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="repStatus">What Happened?</label>
+            <select id="repStatus">
+              <option value="Lost mine">Lost my own net (help locate)</option>
+              <option value="Floating">Spotted floating at sea</option>
+              <option value="Snagged">Snagged on reef / wreck</option>
+              <option value="Beached">Washed up on beach</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-grid">
+          <div class="field">
+            <label for="repType">Net Type</label>
+            <select id="repType">
+              <option value="Gillnet (PA6 Nylon)">Gillnet (PA6 Nylon)</option>
+              <option value="Trawl Net (HDPE)">Trawl Net (HDPE)</option>
+              <option value="Purse-Seine / Mixed">Purse-Seine / Mixed</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="repKg">Approx. Weight (kg)</label>
+            <input id="repKg" type="number" min="5" max="1500" value="80" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="repNote">Quick Note (optional)</label>
+          <textarea id="repNote" placeholder="e.g., Blue floats visible, near Sail Rock buoy, water calm..."></textarea>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="repAnon" checked />
+          <span><strong>Stay anonymous</strong> — no boat ID, phone number, or fine risk stored.</span>
+        </label>
+        <div class="action-grid" style="margin-top:4px;margin-bottom:0;">
+          <button type="button" class="btn" id="btnCancelModal">Cancel</button>
+          <button type="submit" class="btn btn-cta">Add Pin &amp; Predict 24h Drift</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "untangle_state_v2";
+      const BASE_BBOX = { lonMin: 73.18, lonMax: 74.14, latMin: 14.84, latMax: 16.14 };
+
+      // Clean verified launch jetties
+      const JETTIES = {
+        Cutbona: { name: "Cutbona Jetty", lon: 73.9541, lat: 15.1590, tideWarn: "" },
+        Malim: { name: "Malim Jetty", lon: 73.8339, lat: 15.5052, tideWarn: "" },
+        Vasco: { name: "Vasco / Khariwada", lon: 73.8157, lat: 15.3959, tideWarn: "" },
+        Chapora: { name: "Chapora Jetty", lon: 73.7403, lat: 15.6061, tideWarn: "Chapora sandbar: exit at high tide only" },
+        Betul: { name: "Betul", lon: 73.9510, lat: 15.1400, tideWarn: "" },
+        Talpona: { name: "Talpona", lon: 74.0350, lat: 14.9910, tideWarn: "" },
+      };
+      const VESSELS = {
+        tourist: { label: "Tourist / Dolphin Boat", perNm: 55, flat: 260, speedKn: 9, maxWave: 1.5 },
+        trawler: { label: "Fishing Trawler", perNm: 145, flat: 420, speedKn: 7.5, maxWave: 2.2 },
+        dive: { label: "Scuba Dive Boat", perNm: 190, flat: 4200, speedKn: 8, maxWave: 1.6 },
+        beach: { label: "Beach Cleanup Crew", perNm: 35, flat: 300, speedKn: 25, maxWave: 4.0 },
+      };
+
+      const canvas = document.getElementById("mapCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let SIM = null, COAST = null, HOTSPOTS = null, OBIS = null;
+      let MAINLAND_RING = null;
+      let mode = "forward"; // forward | hindcast | delay
+      let delayIdx = 1;
+      let phase = 0;
+      let selectedZoneId = null;
+      let launchJetty = "nearest";
+      let vesselPref = "auto";
+      let layers = { currents: true, heat: true, obis: false, reefs: true };
+
+      // Pan & Zoom camera state (slight zoom-out/pan so Malvan Reef & Agonda clear overlay cards!)
+      let cam = { zoom: 0.94, panX: 16, panY: 22 };
+      let dragging = false, dragMoved = false, dragStart = [0, 0];
+
+      // Demo playback
+      let demoRunning = false, demoStart = 0, showIntro = false, showOutro = false, capturePaused = false;
+
+      // Persistent app state (real productive tool!)
+      let state = { cleared: [], recovered: [], reports: [] };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        state = {
+          cleared: Array.isArray(saved.cleared) ? saved.cleared : [],
+          recovered: Array.isArray(saved.recovered) ? saved.recovered : [],
+          reports: Array.isArray(saved.reports) ? saved.reports : [],
+        };
+      } catch { }
+      const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { } };
+
+      let activeTrace = { id: "velsao", label: "Velsao–Mobor Beach (101 strandings)", anchor: [73.84, 15.27], center: null, ribbons: null, origin: null, kmShift: 0, compass: "NW" };
+      let hitTargets = []; // interactive hover/click markers
+
+      const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function haversineKm(lon1, lat1, lon2, lat2) {
+        const r = 6371, p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
+        const a = Math.sin((lat2 - lat1) * Math.PI / 360) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((lon2 - lon1) * Math.PI / 360) ** 2;
+        return 2 * r * Math.asin(Math.min(1, Math.sqrt(a)));
+      }
+      const degToCompass = (d) => ["North", "NE", "East", "SE", "South", "SW", "West", "NW"][Math.round((((d % 360) + 360) % 360) / 45) % 8];
+      function bearingCompass(lon1, lat1, lon2, lat2) {
+        const y = Math.sin((lon2 - lon1) * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180);
+        const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
+          Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos((lon2 - lon1) * Math.PI / 180);
+        return degToCompass(Math.atan2(y, x) * 180 / Math.PI);
+      }
+
+      function proj(lon, lat, W, H) {
+        const pad = 28;
+        const baseS = Math.min((W - pad * 2) / (BASE_BBOX.lonMax - BASE_BBOX.lonMin), (H - pad * 2) / (BASE_BBOX.latMax - BASE_BBOX.latMin));
+        const s = baseS * cam.zoom;
+        const cx = (BASE_BBOX.lonMin + BASE_BBOX.lonMax) / 2;
+        const cy = (BASE_BBOX.latMin + BASE_BBOX.latMax) / 2;
+        return [
+          W / 2 + (lon - cx) * s + cam.panX,
+          H / 2 - (lat - cy) * s + cam.panY,
+          s
+        ];
+      }
+      function unproj(x, y, W, H) {
+        const pad = 28;
+        const baseS = Math.min((W - pad * 2) / (BASE_BBOX.lonMax - BASE_BBOX.lonMin), (H - pad * 2) / (BASE_BBOX.latMax - BASE_BBOX.latMin));
+        const s = baseS * cam.zoom;
+        const cx = (BASE_BBOX.lonMin + BASE_BBOX.lonMax) / 2;
+        const cy = (BASE_BBOX.latMin + BASE_BBOX.latMax) / 2;
+        return [cx + (x - W / 2 - cam.panX) / s, cy - (y - H / 2 - cam.panY) / s];
+      }
+
+      function cacheMainland() {
+        for (const f of (COAST && COAST.features) || []) {
+          if ((f.properties || {}).kind === "mainland_land" && f.geometry?.coordinates?.[0]) {
+            MAINLAND_RING = f.geometry.coordinates[0]; break;
+          }
+        }
+      }
+      function isLandJS(lon, lat) {
+        if (!MAINLAND_RING) return false;
+        if (lon >= 74.36) return true;
+        let inside = false;
+        const r = MAINLAND_RING;
+        for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+          if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
+        }
+        return inside;
+      }
+
+      function interpFlow(lon, lat) {
+          let su = 0, sv = 0, suw = 0, svw = 0, sw = 0;
+          for (const f of SIM.flow_field) {
+            const w = 1 / ((f.lon - lon) ** 2 + (f.lat - lat) ** 2 + 0.002);
+            su += f.uc * w; sv += f.vc * w; suw += f.uw * w; svw += f.vw * w; sw += w;
+          }
+          return { uc: su / sw, vc: sv / sw, uw: suw / sw, vw: svw / sw };
+        }
+
+        // Forward 24h drift predictor for user-reported lost nets!
+        function predictForward24h(lon0, lat0) {
+          const mLon = 111320 * Math.cos(15.45 * Math.PI / 180), mLat = 110650, dt = 3600 * 2;
+          let l = lon0, t = lat0;
+          for (let s = 0; s < 12; s++) {
+            const f = interpFlow(l, t);
+            const nl = l + ((f.uc + 0.025 * f.uw) * dt) / mLon;
+            const nt = t + ((f.vc + 0.025 * f.vw) * dt) / mLat;
+            if (!isLandJS(nl, nt)) { l = nl; t = nt; }
+          }
+          return [l, t];
+        }
+
+        // Compute ocean-only 5-day reverse drift cone
+        function computeTrace(lon0, lat0, id, label) {
+          if (id === "velsao" && SIM.hindcast_velsao?.snapshots?.length > 4) {
+            const snaps = SIM.hindcast_velsao.snapshots;
+            const center = snaps.map(s => [s.lon.reduce((a, b) => a + b, 0) / s.lon.length, s.lat.reduce((a, b) => a + b, 0) / s.lat.length]);
+            const stride = Math.max(1, Math.floor(snaps[0].lon.length / 56));
+            const ribbons = [];
+            for (let i = 0; i < snaps[0].lon.length; i += stride) ribbons.push(snaps.map(s => [s.lon[i], s.lat[i]]));
+            const origin = center[center.length - 1];
+            activeTrace = {
+              id, label, anchor: SIM.hindcast_velsao.anchor, center, ribbons, origin,
+              kmShift: haversineKm(lon0, lat0, origin[0], origin[1]),
+              compass: bearingCompass(lon0, lat0, origin[0], origin[1]),
+              i1: Math.round(center.length * 0.2), i3: Math.round(center.length * 0.6), i5: center.length - 1,
+            };
+            updateGuideCard();
+            return;
+          }
+
+          let sLon = lon0, sLat = lat0;
+          for (let k = 0; k < 14 && isLandJS(sLon, sLat); k++) sLon -= 0.012;
+          let seed = Math.abs(Math.round(sLon * 10000 + sLat * 1000)) % 99991 + 7;
+          const rand = () => { seed = (seed * 48271) % 2147483647; return (seed / 2147483647) - 0.5; };
+          const mLon = 111320 * Math.cos(15.45 * Math.PI / 180), mLat = 110650, dt = 3600 * 3, steps = 40;
+          const stepSea = (pl, pt, u, v) => {
+            const nl = pl + (u * dt) / mLon, nt = pt + (v * dt) / mLat;
+            if (!isLandJS(nl, nt)) return [nl, nt];
+            if (!isLandJS(pl - 0.005, nt)) return [pl - 0.005, nt];
+            if (!isLandJS(pl - 0.012, nt)) return [pl - 0.012, nt];
+            return [pl - 0.007, pt + 0.008];
+          };
+          const center = [[sLon, sLat]];
+          let cl = sLon, ct = sLat;
+          for (let s = 0; s < steps; s++) {
+            const f = interpFlow(cl, ct);
+            [cl, ct] = stepSea(cl, ct, -(f.uc + 0.022 * f.uw), -(f.vc + 0.022 * f.vw));
+            center.push([cl, ct]);
+          }
+          const ribbons = [], ends = [];
+          for (let i = 0; i < 56; i++) {
+            let pl = sLon + rand() * 0.010, pt = sLat + rand() * 0.010;
+            if (isLandJS(pl, pt)) pl = sLon - 0.012;
+            const pts = [[pl, pt]];
+            for (let s = 0; s < steps; s++) {
+              const f = interpFlow(pl, pt), sp = 0.026 + 0.0016 * s;
+              [pl, pt] = stepSea(pl, pt, -(f.uc + 0.022 * f.uw) + rand() * sp * 2.2, -(f.vc + 0.022 * f.vw) + rand() * sp * 2.2);
+              pts.push([pl, pt]);
+            }
+            ribbons.push(pts); ends.push([pl, pt]);
+          }
+          const oLon = ends.reduce((a, b) => a + b[0], 0) / ends.length;
+          const oLat = ends.reduce((a, b) => a + b[1], 0) / ends.length;
+          activeTrace = {
+            id, label, anchor: [sLon, sLat], center, ribbons, origin: [oLon, oLat],
+            kmShift: haversineKm(sLon, sLat, oLon, oLat),
+            compass: bearingCompass(sLon, sLat, oLon, oLat),
+            i1: 8, i3: 24, i5: 40,
+          };
+          updateGuideCard();
+        }
+
+        // Build combined zone list (real simulated zones + user-reported lost nets!)
+        function allZones() {
+          const userZones = state.reports.map((rep, idx) => ({
+            id: rep.id,
+            rank: 0,
+            isUserReport: true,
+            customName: `${rep.status}: ${rep.netType}`,
+            lon: rep.predLon,
+            lat: rep.predLat,
+            origLon: rep.lon,
+            origLat: rep.lat,
+            p_net: rep.status === "Lost mine" ? 0.90 : 0.85,
+            est_kg: rep.kg,
+            near_snag: rep.status === "Snagged",
+            float_pct: rep.status === "Snagged" ? 0.25 : 0.85,
+            home_jetty: "Cutbona Jetty",
+            jetty_lon: JETTIES.Cutbona.lon,
+            jetty_lat: JETTIES.Cutbona.lat,
+            dist_nm: 2,
+            actor: rep.status === "Snagged" ? "Scuba Dive Team" : "Tourist / Dolphin Boat",
+            est_cost_inr: 500,
+            tide_note: rep.note || "Community report (24h drift updated)",
+          }));
+          return [...userZones, ...SIM.priority_zones];
+        }
+
+        function enrichZone(z) {
+          let jKey = launchJetty;
+          if (jKey === "nearest") {
+            jKey = Object.keys(JETTIES).reduce((best, k) => {
+              const d = haversineKm(z.lon, z.lat, JETTIES[k].lon, JETTIES[k].lat);
+              const db = haversineKm(z.lon, z.lat, JETTIES[best].lon, JETTIES[best].lat);
+              return d < db ? k : best;
+            }, "Cutbona");
+          }
+          const j = JETTIES[jKey];
+          const distNm = haversineKm(z.lon, z.lat, j.lon, j.lat) / 1.852;
+          const vKey = vesselPref === "auto"
+            ? (SIM.meta.ocean_mean_wave_m > 1.5 && distNm < 3.5 ? "beach" : (z.near_snag || z.float_pct < 0.45 ? "dive" : (distNm <= 10 ? "tourist" : "trawler")))
+            : vesselPref;
+          const v = VESSELS[vKey];
+          const etaMin = Math.max(6, Math.round((distNm / v.speedKn) * 60));
+          const estCost = Math.round(v.flat + distNm * v.perNm);
+          const unsafe = SIM.meta.ocean_mean_wave_m > v.maxWave;
+          const rawName = z.isUserReport ? z.customName : (Math.abs(z.lat - 15.35) < 0.08 ? `Near Grande Is. & ${j.name.replace(" Jetty", "").replace(" / Khariwada", "")}` : `Off ${j.name.replace(" Jetty", "").replace(" / Khariwada", "")} Coast`);
+          return {
+            ...z,
+            displayName: rawName,
+            jettyName: j.name,
+            jettyLon: j.lon,
+            jettyLat: j.lat,
+            distNm: Number(distNm.toFixed(2)),
+            etaMin,
+            vesselLabel: v.label,
+            estCost,
+            unsafe,
+            warn: unsafe ? `Waves (${SIM.meta.ocean_mean_wave_m} m) exceed safe limit for ${v.label}` : (j.tideWarn || (z.isUserReport ? "User report — 24h drift pin predicted" : "")),
+          };
+        }
+
+        function getActiveZone() {
+          const zones = allZones();
+          const clearedSet = new Set(state.cleared);
+          const recSet = new Set(state.recovered.map(r => r.id));
+          let pick = zones.find(z => z.id === selectedZoneId && !clearedSet.has(z.id) && !recSet.has(z.id));
+          if (!pick) pick = zones.find(z => !clearedSet.has(z.id) && !recSet.has(z.id)) || zones[0];
+          selectedZoneId = pick ? pick.id : null;
+          return pick ? enrichZone(pick) : null;
+        }
+
+        function updateHeader() {
+          const m = SIM.meta;
+          const cKmh = (m.ocean_mean_current_kn * 1.852).toFixed(1);
+          const wKmh = (m.ocean_mean_wind_ms * 3.6).toFixed(0);
+          const calm = m.ocean_mean_wave_m <= 1.5;
+          document.getElementById("topCurr").textContent = `${cKmh} km/h ${degToCompass(m.ocean_mean_current_dir_deg)}`;
+          document.getElementById("topWind").textContent = `${wKmh} km/h ${degToCompass(m.ocean_mean_wind_to_deg)}`;
+          document.getElementById("topWave").textContent = `${m.ocean_mean_wave_m} m · ${calm ? "Calm" : "Rough"}`;
+          document.getElementById("introCurr").textContent = `${cKmh} km/h`;
+          document.getElementById("introWave").textContent = `${m.ocean_mean_wave_m} m`;
+          document.getElementById("dNodes").textContent = `${m.sea_grid_nodes} sea cells (Live)`;
+          document.getElementById("dIoc").textContent = `${m.ioc_sample_count} pts (marm)`;
+          document.getElementById("dObis").textContent = `${Number(m.obis_total_in_bbox).toLocaleString()} records`;
+          document.getElementById("dVal").textContent = `${SIM.validation.sites_within_top_risk_band}/${SIM.validation.documented_sites_checked} (${SIM.validation.hit_rate_pct}%)`;
+        }
+
+        function updateGuideCard() {
+          const gc = document.getElementById("guideCard");
+          const t = document.getElementById("guideTitle");
+          const b = document.getElementById("guideBody");
+          const pre = document.getElementById("presetPills");
+          const leg = document.getElementById("legendBar");
+
+          gc.className = "guide-card" + (mode === "hindcast" ? " m-hind" : mode === "delay" ? " m-delay" : "");
+          pre.classList.toggle("show", mode === "hindcast");
+
+          if (mode === "forward") {
+            t.textContent = "High-risk ghost-net zones off Goa right now";
+            b.textContent = "Pick your jetty & boat on the right for real fuel/time estimates. Drag to pan, scroll to zoom, or click anywhere offshore to trace back 5 days.";
+            leg.innerHTML = `
+          <span class="lg"><span class="sw-dot" style="background:var(--cta)"></span>High risk</span>
+          <span class="lg"><span class="sw-dash"></span>Pickup route</span>
+          <span class="lg"><span class="sw-dot" style="background:var(--primary)"></span>Reef snag</span>
+          <span class="lg"><span class="sw-dot" style="background:var(--amber)"></span>Stranding beach</span>`;
+          } else if (mode === "hindcast") {
+            t.textContent = `5-day reverse trace: ${activeTrace.label}`;
+            b.textContent = `Currents & wind backwards indicate nets found here likely drifted ~${activeTrace.kmShift.toFixed(0)} km from the ${activeTrace.compass} over 3–5 days (strictly ocean-masked).`;
+            leg.innerHTML = `
+          <span class="lg"><span class="sw-dot" style="background:var(--danger-solid)"></span>Found today</span>
+          <span class="lg"><span class="sw-dot" style="background:var(--violet)"></span>Drift path</span>
+          <span class="lg"><span class="sw-dot" style="background:var(--amber)"></span>Likely origin (-5d)</span>`;
+          } else {
+            const d = SIM.delay_curve[delayIdx];
+            t.textContent = `If we wait ${d.label}: ${d.float_pct}% still floating`;
+            b.textContent = d.hours <= 48
+              ? "Teal dots float near the surface — a passing tourist boat can pull them up before algae weighs them down."
+              : "Coral dots sink onto reefs & turtle paths — scuba divers multiply cost by 3×–5×.";
+            leg.innerHTML = `
+          <span class="lg"><span class="sw-dot" style="background:var(--teal)"></span>Floating (boat)</span>
+          <span class="lg"><span class="sw-dot" style="background:var(--danger-solid)"></span>Sinking / snagged (diver)</span>`;
+          }
+        }
+
+        function updateDispatchUI() {
+          const z = getActiveZone();
+          if (!z) return;
+          document.getElementById("tgtBadge").textContent = z.isUserReport ? "Community Pin" : `Priority #${z.rank || 1}`;
+          document.getElementById("tgtBadge").className = "badge " + (z.isUserReport ? "b-amber" : "b-primary");
+          document.getElementById("tgtTitle").textContent = z.displayName;
+          document.getElementById("tgtMeta").textContent = `${z.distNm} nm (~${z.etaMin} min) from ${z.jettyName} · ${z.lat.toFixed(3)}°N, ${z.lon.toFixed(3)}°E`;
+          document.getElementById("tgtProb").textContent = `${Math.round(z.p_net * 100)}%`;
+          document.getElementById("tgtKg").textContent = `~${z.est_kg} kg`;
+          document.getElementById("tgtCost").textContent = `₹${z.estCost.toLocaleString()}`;
+          document.getElementById("tgtActor").textContent = z.vesselLabel;
+          document.getElementById("tgtDist").textContent = `${z.distNm} nm`;
+          const warnEl = document.getElementById("tgtWarn");
+          warnEl.classList.toggle("show", Boolean(z.warn));
+          document.getElementById("tgtWarnText").textContent = z.warn;
+
+          // Delay card
+          const d = SIM.delay_curve[delayIdx];
+          document.getElementById("delaySlider").value = String(delayIdx);
+          document.getElementById("delayVal").textContent = d.label;
+          const db = document.getElementById("delayBadge");
+          db.textContent = d.hours <= 48 ? "EASY PICKUP" : d.hours <= 168 ? "SINKING" : "DIVER NEEDED";
+          db.className = "badge " + (d.hours <= 48 ? "b-emerald" : d.hours <= 168 ? "b-amber" : "b-danger");
+          const delta = d.washed_resale_inr_kg - d.est_recovery_cost_inr_kg;
+          document.getElementById("delayVerdict").innerHTML = delta >= 0
+            ? `<strong style="color:var(--emerald);">${d.float_pct}% floating.</strong> Cost <strong>₹${d.est_recovery_cost_inr_kg}/kg</strong> vs washed PA6 <strong>₹${d.washed_resale_inr_kg}/kg</strong> → <strong>+₹${delta}/kg self-funded</strong>`
+            : `<strong style="color:var(--danger);">${d.float_pct}% floating.</strong> Dive cost <strong>₹${d.est_recovery_cost_inr_kg}/kg</strong> vs washed PA6 <strong>₹${d.washed_resale_inr_kg}/kg</strong> → <strong style="color:var(--amber);">needs ₹${Math.abs(delta)}/kg CSR grant</strong>`;
+          drawDelaySvg();
+
+          // Full Queue List
+          const clearedSet = new Set(state.cleared);
+          const recSet = new Set(state.recovered.map(r => r.id));
+          const zones = allZones();
+          const activeCount = zones.filter(x => !clearedSet.has(x.id) && !recSet.has(x.id)).length;
+          document.getElementById("queueSummary").textContent = `${activeCount} active`;
+
+          const ql = document.getElementById("queueList");
+          ql.innerHTML = zones.slice(0, 8).map((raw, i) => {
+            const ez = enrichZone(raw);
+            const isSel = ez.id === z.id;
+            const isClr = clearedSet.has(ez.id);
+            const isRec = recSet.has(ez.id);
+            return `<button class="q-item ${isSel ? 'selected' : ''} ${isClr ? 'cleared' : ''} ${isRec ? 'recovered' : ''}" data-zid="${ez.id}">
+          <span class="q-main">
+            <span class="q-rank">${isRec ? '✓' : isClr ? '×' : (ez.isUserReport ? '!' : ez.rank || i + 1)}</span>
+            <span style="min-width:0;">
+              <div class="q-name">${ez.displayName}</div>
+              <div class="q-sub">${ez.distNm} nm · ${ez.etaMin} min · ${ez.vesselLabel.split(" ")[0]}</div>
+            </span>
+          </span>
+          <span class="q-right">
+            <div style="color:${isRec ? 'var(--emerald)' : 'var(--text)'};font-weight:700;">~${ez.est_kg} kg</div>
+            <div style="color:var(--text-mute);">₹${ez.estCost}</div>
+          </span>
+        </button>`;
+          }).join("");
+
+          ql.querySelectorAll(".q-item").forEach(btn => {
+            btn.addEventListener("click", () => {
+              selectedZoneId = btn.dataset.zid;
+              setMode("forward");
+              updateDispatchUI();
+              render();
+            });
+          });
+
+          updateLogUI();
+        }
+
+        function updateLogUI() {
+          const totalItems = state.recovered.length + state.reports.length;
+          document.getElementById("logBadge").textContent = String(totalItems);
+          const sumKg = state.recovered.reduce((a, r) => a + r.kg, 0);
+          const sumCost = state.recovered.reduce((a, r) => a + r.cost, 0);
+          const sumVal = Math.round(sumKg * 105); // midpoint washed PA6/mixed estimate
+          const net = sumVal - sumCost;
+          document.getElementById("sumKg").textContent = `${sumKg} kg`;
+          document.getElementById("sumCost").textContent = `₹${sumCost.toLocaleString()}`;
+          document.getElementById("sumValue").textContent = `₹${sumVal.toLocaleString()}`;
+          const gapEl = document.getElementById("sumGap");
+          gapEl.textContent = net >= 0 ? `+₹${net.toLocaleString()}` : `-₹${Math.abs(net).toLocaleString()}`;
+          gapEl.style.color = net >= 0 ? "var(--emerald)" : "var(--amber)";
+
+          const list = document.getElementById("logList");
+          const rows = [
+            ...state.recovered.map(r => ({ kind: "Recovered", t: `${r.name} (~${r.kg} kg)`, s: `${r.ts} · ${r.jetty} · ₹${r.cost} op cost`, col: "var(--emerald)" })),
+            ...state.reports.map(r => ({ kind: "Report", t: `${r.status}: ${r.netType} (~${r.kg} kg)`, s: `${r.ts} · ${r.anon ? "Anonymous" : "Public"} · 24h drift pinned`, col: "var(--amber)" })),
+          ];
+          list.innerHTML = rows.length
+            ? rows.map(r => `<div class="log-row"><div><div class="t">${r.t}</div><div class="s">${r.s}</div></div><span class="badge" style="color:${r.col};border:1px solid ${r.col};background:transparent;">${r.kind}</span></div>`).join("")
+            : `<div class="empty-state">No recoveries logged yet.<br/>Click <strong>Recovered!</strong> on a zone or <strong>Report Net</strong> above to start your live Goa ledger.</div>`;
+        }
+
+        function drawDelaySvg() {
+          const svg = document.getElementById("delaySvg");
+          const pts = SIM.delay_curve;
+          const W = 360, H = 92, pL = 34, pR = 12, pT = 18, pB = 18;
+          const xAt = i => pL + (i / (pts.length - 1)) * (W - pL - pR);
+          const yAt = v => H - pB - (v / 260) * (H - pT - pB);
+          const costP = pts.map((d, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(d.est_recovery_cost_inr_kg).toFixed(1)}`).join(" ");
+          const saleP = pts.map((d, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(d.washed_resale_inr_kg).toFixed(1)}`).join(" ");
+          const cx = xAt(delayIdx), cur = pts[delayIdx];
+          const muted = cssVar("--text-mute"), grid = cssVar("--border"), cta = cssVar("--cta"), em = cssVar("--emerald");
+          svg.innerHTML = `
+        <line x1="${pL}" y1="${H - pB}" x2="${W - pR}" y2="${H - pB}" stroke="${grid}" stroke-width="1"/>
+        <line x1="${pL}" y1="${yAt(100)}" x2="${W - pR}" y2="${yAt(100)}" stroke="${grid}" stroke-dasharray="2,3"/>
+        <line x1="${pL}" y1="${yAt(200)}" x2="${W - pR}" y2="${yAt(200)}" stroke="${grid}" stroke-dasharray="2,3"/>
+        <text x="2" y="${yAt(200) + 3}" fill="${muted}" font-size="8.5" font-family="Fira Code">₹200</text>
+        <text x="2" y="${yAt(100) + 3}" fill="${muted}" font-size="8.5" font-family="Fira Code">₹100</text>
+        <text x="14" y="${H - pB + 3}" fill="${muted}" font-size="8.5" font-family="Fira Code">₹0</text>
+        <path d="${saleP}" fill="none" stroke="${em}" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <path d="${costP}" fill="none" stroke="${cta}" stroke-width="2.6"/>
+        <line x1="${cx}" y1="${pT}" x2="${cx}" y2="${H - pB}" stroke="${muted}" stroke-width="1.2" stroke-dasharray="2,2"/>
+        <circle cx="${cx}" cy="${yAt(cur.est_recovery_cost_inr_kg)}" r="4.6" fill="${cta}" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="${cx}" cy="${yAt(cur.washed_resale_inr_kg)}" r="4" fill="${em}" stroke="#fff" stroke-width="1.3"/>
+        ${pts.map((d, i) => `<text x="${xAt(i)}" y="${H - 4}" text-anchor="middle" fill="${i === delayIdx ? cta : muted}" font-size="8.8" font-weight="${i === delayIdx ? '700' : '400'}" font-family="Fira Sans">${d.label}</text>`).join("")}
+        <text x="${pL}" y="11" fill="${cta}" font-size="9.2" font-weight="600" font-family="Fira Sans">━ Recovery cost</text>
+        <text x="${W - pR}" y="11" text-anchor="end" fill="${em}" font-size="9.2" font-weight="600" font-family="Fira Sans">┅ Clean nylon resale</text>
+      `;
+        }
+
+        function drawDataCharts() {
+          const obs = (SIM.tide_observed || []).map(p => Number(p.anomaly_m ?? 0));
+          const modRaw = (SIM.tide_model || []).map(p => Number(p.m ?? 0));
+          const mean = modRaw.length ? modRaw.reduce((a, b) => a + b, 0) / modRaw.length : 0;
+          const mod = modRaw.map(v => v - mean);
+          const all = [...obs, ...mod, -0.5, 0.5];
+          const mn = Math.min(...all), mx = Math.max(...all), sp = Math.max(mx - mn, 0.4);
+          document.getElementById("tideSpan").textContent = `Δ ${(mx - mn).toFixed(2)} m`;
+          const W = 360, H = 88, pL = 28, pR = 8, pT = 8, pB = 10;
+          const yAt = v => H - pB - ((v - mn) / sp) * (H - pT - pB);
+          const oPath = obs.map((v, i) => `${i === 0 ? "M" : "L"}${(pL + (i / Math.max(obs.length - 1, 1)) * (W - pL - pR)).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+          const mPath = mod.map((v, i) => `${i === 0 ? "M" : "L"}${(pL + (i / Math.max(mod.length - 1, 1)) * (W - pL - pR)).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+          document.getElementById("tideSvg").innerHTML = `
+        <line x1="${pL}" y1="${yAt(0)}" x2="${W - pR}" y2="${yAt(0)}" stroke="${cssVar('--border')}" stroke-width="1"/>
+        <text x="2" y="${pT + 4}" fill="${cssVar('--text-mute')}" font-size="8" font-family="Fira Code">+${mx.toFixed(1)}</text>
+        <text x="2" y="${H - pB + 2}" fill="${cssVar('--text-mute')}" font-size="8" font-family="Fira Code">${mn.toFixed(1)}</text>
+        <path d="${mPath}" fill="none" stroke="${cssVar('--amber')}" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <path d="${oPath}" fill="none" stroke="${cssVar('--teal')}" stroke-width="2.1"/>
+      `;
+
+          // Real snapshot sea-window cards
+          const avgW = SIM.meta.ocean_mean_wave_m, maxW = SIM.meta.ocean_max_wave_m;
+          const fc = [
+            { d: "Today", w: `${avgW} m`, ok: avgW <= 1.5, note: avgW <= 1.5 ? "Safe Boats" : "Rough" },
+            { d: "Peak Sea", w: `${maxW} m`, ok: maxW <= 1.5, note: maxW <= 1.5 ? "Dive OK" : "Caution" },
+            { d: "Current", w: `${SIM.meta.ocean_mean_current_kn} kn`, ok: true, note: degToCompass(SIM.meta.ocean_mean_current_dir_deg) },
+          ];
+          document.getElementById("fcStrip").innerHTML = fc.map(x => `
+        <div class="fc-box">
+          <div style="color:var(--text-mute);">${x.d}</div>
+          <strong style="color:${x.ok ? 'var(--emerald)' : 'var(--amber)'};">${x.w}</strong>
+          <div style="color:var(--text-sub);">${x.note}</div>
+        </div>`).join("");
+        }
+
+        /* ======================== CANVAS RENDERING ======================== */
+        function drawCallout(x, y, title, sub, strokeCol, align = "right") {
+          ctx.save();
+          ctx.font = '700 10.5px "Fira Sans", sans-serif';
+          const w1 = ctx.measureText(title).width;
+          ctx.font = '500 9.5px "Fira Sans", sans-serif';
+          const w2 = sub ? ctx.measureText(sub).width : 0;
+          const bw = Math.max(w1, w2) + 18, bh = sub ? 34 : 21;
+          const bx = align === "right" ? x - bw - 14 : x + 14, by = y - bh / 2;
+
+          ctx.fillStyle = cssVar("--bg-overlay");
+          ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = cssVar("--text");
+          ctx.font = '700 10.5px "Fira Sans", sans-serif';
+          ctx.fillText(title, bx + 9, by + 14);
+          if (sub) {
+            ctx.fillStyle = cssVar("--text-sub");
+            ctx.font = '500 9.5px "Fira Sans", sans-serif';
+            ctx.fillText(sub, bx + 9, by + 27);
+          }
+          ctx.restore();
+        }
+
+        function render() {
+          if (!SIM) return;
+          const r = canvas.getBoundingClientRect();
+          const W = r.width, H = r.height;
+          ctx.clearRect(0, 0, W, H);
+          hitTargets = [];
+
+          // Subtle hydrographic lat/lon grid
+          ctx.save();
+          ctx.strokeStyle = cssVar("--grid-line"); ctx.lineWidth = 1;
+          for (let lat = 15.0; lat <= 16.01; lat += 0.2) {
+            const [, y] = proj(BASE_BBOX.lonMin, lat, W, H);
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+          }
+          for (let lon = 73.2; lon <= 74.1; lon += 0.2) {
+            const [x] = proj(lon, BASE_BBOX.latMin, W, H);
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+          }
+          ctx.restore();
+
+          // Current arrows
+          if (layers.currents) {
+            ctx.save();
+            const slide = (phase * 4) % 1;
+            for (let i = 0; i < SIM.flow_field.length; i += 2) {
+              const f = SIM.flow_field[i], mag = Math.hypot(f.uc, f.vc);
+              if (mag < 0.01) continue;
+              const [x, y] = proj(f.lon, f.lat, W, H);
+              const len = Math.min(28, 12 + mag * 85), ang = Math.atan2(-f.vc, f.uc);
+              const ox = Math.cos(ang) * len * (slide - 0.5) * 0.55, oy = Math.sin(ang) * len * (slide - 0.5) * 0.55;
+              const x1 = x - Math.cos(ang) * len * 0.45 + ox, y1 = y - Math.sin(ang) * len * 0.45 + oy;
+              const x2 = x + Math.cos(ang) * len * 0.55 + ox, y2 = y + Math.sin(ang) * len * 0.55 + oy;
+              ctx.strokeStyle = cssVar("--current-col"); ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+              ctx.fillStyle = cssVar("--current-col");
+              ctx.beginPath(); ctx.arc(x2, y2, 1.5, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // Risk Heatmap (forward & delay only)
+          if (layers.heat && mode !== "hindcast") {
+            ctx.save();
+            for (const c of SIM.forward_cells_72 || []) {
+              if (c.p < 0.22) continue;
+              const [x, y] = proj(c.lon, c.lat, W, H);
+              const rad = (18 + c.p * 30) * Math.min(1.6, Math.max(0.85, cam.zoom));
+              const g = ctx.createRadialGradient(x, y, 2, x, y, rad);
+              if (mode === "delay" && delayIdx >= 4) {
+                g.addColorStop(0, `rgba(225, 29, 72, ${0.46 * c.p})`);
+                g.addColorStop(0.55, `rgba(249, 115, 22, ${0.18 * c.p})`);
+                g.addColorStop(1, "rgba(225, 29, 72, 0)");
+              } else {
+                g.addColorStop(0, c.p > 0.52 ? `rgba(249, 115, 22, ${0.48 * c.p})` : `rgba(245, 158, 11, ${0.28 * c.p})`);
+                g.addColorStop(0.65, `rgba(245, 158, 11, ${0.10 * c.p})`);
+                g.addColorStop(1, "rgba(249, 115, 22, 0)");
+              }
+              ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // OBIS Wildlife layer (optional toggle!)
+          if (layers.obis && OBIS?.points) {
+            ctx.save();
+            for (const p of OBIS.points) {
+              const [x, y] = proj(Number(p[1]), Number(p[0]), W, H);
+              const grp = p[3];
+              ctx.fillStyle = (grp === "sea_turtle" || grp === "cetacean") ? "rgba(251,191,36,0.72)" : "rgba(52,211,153,0.42)";
+              ctx.beginPath(); ctx.arc(x, y, grp === "sea_turtle" || grp === "cetacean" ? 3.2 : 2.0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // OSM Coastline + soft bathymetry glow
+          ctx.save();
+          ctx.shadowColor = "rgba(56, 189, 248, 0.22)";
+          ctx.shadowBlur = document.documentElement.dataset.theme === "dark" ? 14 : 0;
+          ctx.fillStyle = cssVar("--land-fill");
+          ctx.strokeStyle = cssVar("--land-stroke");
+          ctx.lineWidth = 1.6;
+          for (const f of COAST.features || []) {
+            const kind = (f.properties || {}).kind || "";
+            if (kind === "coastline") continue;
+            const g = f.geometry || {};
+            const drawR = (ring) => {
+              ctx.beginPath();
+              if (kind === "mainland_land") {
+                ring.forEach(([lon, lat], idx) => {
+                  const [x, y] = proj(lon, lat, W, H);
+                  const xx = lon >= 74.38 ? W + 30 : x;
+                  if (idx === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
+                });
+                ctx.closePath(); ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                let on = false;
+                ring.forEach(([lon, lat]) => {
+                  if (lon >= 74.38) { on = false; return; }
+                  const [x, y] = proj(lon, lat, W, H);
+                  if (!on) { ctx.moveTo(x, y); on = true; } else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+              } else {
+                ring.forEach(([lon, lat], idx) => {
+                  const [x, y] = proj(lon, lat, W, H);
+                  if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+              }
+            };
+            if (g.type === "Polygon" && g.coordinates[0]) drawR(g.coordinates[0]);
+            else if (g.type === "MultiPolygon") g.coordinates.forEach(p => p[0] && drawR(p[0]));
+          }
+          ctx.restore();
+
+          // Geographic watermarks
+          ctx.save();
+          const [gx, gy] = proj(74.06, 15.44, W, H);
+          ctx.fillStyle = cssVar("--map-land-text"); ctx.font = '700 28px "Fira Sans", sans-serif';
+          ctx.fillText("GOA", gx - 16, gy);
+          const [ax, ay] = proj(73.24, 15.20, W, H);
+          ctx.fillStyle = cssVar("--map-water-text"); ctx.font = '600 13px "Fira Sans", sans-serif';
+          ctx.fillText("ARABIAN SEA", ax, ay);
+          ctx.restore();
+
+          // Minimal drifting particles (clear floating vs sinking story)
+          if (mode !== "hindcast") {
+            const tr = SIM.forward_tracks, snaps = tr.snapshots, maxS = snaps.length - 1;
+            const pos = phase * maxS, s0 = Math.min(maxS - 1, Math.floor(pos)), w = pos - s0;
+            const sinkRatio = mode === "delay" ? (1 - SIM.delay_curve[delayIdx].float_pct / 100) : 0.25;
+            ctx.save();
+            for (let i = 0; i < tr.gclass.length; i += 4) {
+              const lon = snaps[s0].lon[i] * (1 - w) + snaps[s0 + 1].lon[i] * w;
+              const lat = snaps[s0].lat[i] * (1 - w) + snaps[s0 + 1].lat[i] * w;
+              const [x, y] = proj(lon, lat, W, H);
+              const sunk = ((i * 17) % 100) / 100 < sinkRatio;
+              if (mode === "delay") {
+                ctx.fillStyle = sunk ? cssVar("--danger-solid") : cssVar("--teal");
+                ctx.beginPath(); ctx.arc(x, y, sunk ? 3.4 : 3.0, 0, Math.PI * 2); ctx.fill();
+              } else {
+                ctx.fillStyle = document.documentElement.dataset.theme === "dark" ? "rgba(255,244,225,0.5)" : "rgba(15,23,42,0.28)";
+                ctx.beginPath(); ctx.arc(x, y, 2.0, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+            ctx.restore();
+          }
+
+          // Coastal sites (drawn BEFORE trace callouts so cards always stay readable on top!)
+          const siteLabels = {
+            malvan_marine_sanctuary: ["Malvan Reef", "reef"],
+            morjim_beach: ["Morjim", "strand"],
+            chapora_jetty: ["Chapora Jetty", "jetty"],
+            baga_beach: ["Baga", "beach"],
+            malim_jetty: ["Malim Jetty", "jetty"],
+            vasco_khariwada_jetty: ["Vasco", "jetty"],
+            grande_island_east: ["Grande Island Reef", "reef"],
+            velsao_varca_mobor_zone: ["Velsao–Mobor", "strand"],
+            cutbona_jetty: ["Cutbona Jetty", "jetty"],
+            agonda_beach: ["Agonda", "strand"],
+          };
+          ctx.save();
+          for (const s of HOTSPOTS.sites || []) {
+            const meta = siteLabels[s.id];
+            if (!meta) continue;
+            const [txt, kind] = meta;
+            if (kind === "reef" && !layers.reefs) continue;
+            const [x, y] = proj(Number(s.lon), Number(s.lat), W, H);
+            const col = kind === "reef" ? cssVar("--primary") : kind === "strand" ? cssVar("--amber") : cssVar("--text");
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(x, y, kind === "jetty" ? 3.6 : 4.0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = cssVar("--bg-app"); ctx.lineWidth = 1.4; ctx.stroke();
+            ctx.font = '600 10.5px "Fira Sans", sans-serif';
+            ctx.lineWidth = 3.6; ctx.strokeStyle = cssVar("--map-label-halo");
+            ctx.strokeText(txt, x + 9, y + 4);
+            ctx.fillStyle = col; ctx.fillText(txt, x + 9, y + 4);
+            hitTargets.push({ x, y, r: 12, title: s.name, sub: s.notes || kind.toUpperCase(), traceOnClick: kind !== "jetty" });
+          }
+          ctx.restore();
+
+          // Pickup route + cleared / recovered / user pins
+          if (mode !== "hindcast") {
+            const clearedSet = new Set(state.cleared);
+            const recSet = new Set(state.recovered.map(x => x.id));
+            const activeZ = getActiveZone();
+
+            for (const raw of allZones()) {
+              const ez = enrichZone(raw);
+              const [px, py] = proj(ez.lon, ez.lat, W, H);
+              if (clearedSet.has(ez.id)) {
+                ctx.save();
+                ctx.strokeStyle = cssVar("--text-mute"); ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.moveTo(px - 6, py - 6); ctx.lineTo(px + 6, py + 6); ctx.moveTo(px + 6, py - 6); ctx.lineTo(px - 6, py + 6); ctx.stroke();
+                ctx.restore();
+                hitTargets.push({ x: px, y: py, r: 12, title: `${ez.displayName} (Empty)`, sub: "Checked & cleared from today's list" });
+                continue;
+              }
+              if (recSet.has(ez.id)) {
+                ctx.save();
+                ctx.fillStyle = cssVar("--emerald"); ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+                hitTargets.push({ x: px, y: py, r: 12, title: `${ez.displayName} (Recovered)`, sub: "Logged in session recovery ledger" });
+                continue;
+              }
+              if (activeZ && ez.id === activeZ.id) {
+                const [jx, jy] = proj(ez.jettyLon, ez.jettyLat, W, H);
+                ctx.save();
+                ctx.strokeStyle = clearedSet.size > 0 ? cssVar("--amber") : cssVar("--teal");
+                ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -phase * 140;
+                ctx.beginPath(); ctx.moveTo(jx, jy); ctx.quadraticCurveTo((jx + px) / 2 - 28, (jy + py) / 2 - 6, px, py); ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = clearedSet.size > 0 ? cssVar("--amber") : cssVar("--teal");
+                ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(px, py, 12 + Math.sin(phase * Math.PI * 6) * 2.5, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = clearedSet.size > 0 ? cssVar("--amber") : cssVar("--teal");
+                ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+                drawCallout(px, py, `${ez.isUserReport ? 'REPORT' : '#' + (ez.rank || 1)} · ~${ez.est_kg} kg`, `${ez.distNm} nm (~${ez.etaMin} min) · ${ez.vesselLabel.split(" ")[0]}`, clearedSet.size > 0 ? cssVar("--amber") : cssVar("--teal"), "right");
+                ctx.restore();
+              } else if (ez.isUserReport) {
+                ctx.save();
+                ctx.fillStyle = cssVar("--cta"); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.restore();
+              }
+              hitTargets.push({ x: px, y: py, r: 14, zid: ez.id, title: ez.displayName, sub: `${Math.round(ez.p_net * 100)}% chance · ~${ez.est_kg} kg · ₹${ez.estCost} from ${ez.jettyName}` });
+            }
+            ctx.restore();
+          }
+
+          // Ocean-Only Reverse Trace Back Cone
+          if (mode === "hindcast" && activeTrace.ribbons) {
+            const steps = activeTrace.center.length - 1;
+            const drawTo = Math.max(2, Math.floor(phase * steps));
+            ctx.save();
+            for (const rib of activeTrace.ribbons) {
+              ctx.strokeStyle = document.documentElement.dataset.theme === "dark" ? "rgba(167,139,250,0.20)" : "rgba(109,40,217,0.20)";
+              ctx.lineWidth = 1.4; ctx.beginPath();
+              for (let s = 0; s <= drawTo && s < rib.length; s++) {
+                const [x, y] = proj(rib[s][0], rib[s][1], W, H);
+                if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            }
+            ctx.strokeStyle = cssVar("--violet"); ctx.lineWidth = 2.8; ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            for (let s = 0; s <= drawTo; s++) {
+              const [x, y] = proj(activeTrace.center[s][0], activeTrace.center[s][1], W, H);
+              if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke(); ctx.setLineDash([]);
+
+            for (const [idx, lbl] of [[activeTrace.i1, "-1d"], [activeTrace.i3, "-3d"], [activeTrace.i5, "-5d"]]) {
+              if (drawTo < idx || !activeTrace.center[idx]) continue;
+              const [dx, dy] = proj(activeTrace.center[idx][0], activeTrace.center[idx][1], W, H);
+              ctx.fillStyle = cssVar("--bg-app"); ctx.strokeStyle = cssVar("--amber"); ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.arc(dx, dy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = cssVar("--amber"); ctx.font = '700 8.5px "Fira Code", monospace'; ctx.textAlign = "center";
+              ctx.fillText(lbl, dx, dy + 3);
+            }
+            ctx.textAlign = "left";
+            if (drawTo > steps * 0.52) {
+              const [ox, oy] = proj(activeTrace.origin[0], activeTrace.origin[1], W, H);
+              ctx.fillStyle = "rgba(251,191,36,0.16)"; ctx.strokeStyle = cssVar("--amber"); ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+              ctx.beginPath(); ctx.arc(ox, oy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+              drawCallout(ox, oy, "LIKELY LOST HERE", `~${activeTrace.kmShift.toFixed(0)} km ${activeTrace.compass} · 3–5d ago`, cssVar("--amber"), "right");
+            }
+            const [ax, ay] = proj(activeTrace.anchor[0], activeTrace.anchor[1], W, H);
+            ctx.strokeStyle = cssVar("--danger-solid"); ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(ax, ay, 10 + Math.sin(phase * Math.PI * 6) * 3, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = cssVar("--danger-solid"); ctx.beginPath(); ctx.arc(ax, ay, 5.5, 0, Math.PI * 2); ctx.fill();
+            drawCallout(ax, ay, "FOUND HERE (TODAY)", activeTrace.label.split("(")[0].trim(), cssVar("--danger-solid"), "right");
+            ctx.restore();
+          }
+
+          document.getElementById("cineIntro").classList.toggle("show", showIntro);
+          document.getElementById("cineOutro").classList.toggle("show", showOutro);
+        }
+
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(r.width * dpr));
+        canvas.height = Math.max(1, Math.floor(r.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function setMode(m) {
+        mode = m;
+        document.querySelectorAll(".seg-btn").forEach(b => {
+          const on = b.dataset.mode === m;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        canvas.classList.toggle("trace-cursor", m === "hindcast");
+        if (m === "hindcast" && !activeTrace.ribbons) computeTrace(73.84, 15.27, "velsao", "Velsao–Mobor Beach (101 strandings)");
+        updateGuideCard();
+      }
+
+      function switchRailTab(name) {
+        document.querySelectorAll(".rtab").forEach(b => {
+          const on = b.dataset.rtab === name;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        document.getElementById("paneDispatch").classList.toggle("active", name === "dispatch");
+        document.getElementById("paneLog").classList.toggle("active", name === "log");
+        document.getElementById("paneData").classList.toggle("active", name === "data");
+      }
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.getElementById("themeIcon").innerHTML = `<use href="#i-${theme === 'dark' ? 'sun' : 'moon'}"/>`;
+        drawDelaySvg();
+        drawDataCharts();
+        render();
+      }
+
+      // 45s Deterministic Storyboard (compatible with capture_demo.mjs!)
+      function applyDemoTime(tSec) {
+        const t = Math.max(0, Math.min(45, tSec));
+        showIntro = t < 4.5; showOutro = t >= 40.5;
+        document.getElementById("storyBar").classList.toggle("show", !showIntro && !showOutro);
+        document.getElementById("storyFill").style.width = `${(t / 45) * 100}%`;
+        if (t >= 4.5 && t < 14.5) {
+          state.cleared = []; selectedZoneId = null; delayIdx = 1; cam = { zoom: 0.94, panX: 16, panY: 22 };
+          if (mode !== "forward") setMode("forward");
+          phase = (t - 4.5) / 10.0;
+          document.getElementById("storyStep").textContent = "Step 1 of 4 · Find Nets Today";
+          document.getElementById("storyMsg").textContent = "Pick your home jetty & vessel — live currents highlight the highest-value pickup with exact boat time, fuel cost & WhatsApp brief.";
+        } else if (t >= 14.5 && t < 24.5) {
+          if (mode !== "hindcast") { computeTrace(73.84, 15.27, "velsao", "Velsao–Mobor Beach (101 strandings)"); setMode("hindcast"); }
+          phase = (t - 14.5) / 10.0;
+          document.getElementById("storyStep").textContent = "Step 2 of 4 · Ocean-Only 5-Day Trace Back";
+          document.getElementById("storyMsg").textContent = "Click any stranding hotspot (Velsao–Mobor: 101 cetacean strandings). Live physics rewinds strictly in the Arabian Sea to find where it broke loose.";
+        } else if (t >= 24.5 && t < 33.5) {
+          if (mode !== "delay") setMode("delay");
+          delayIdx = Math.min(7, Math.floor(((t - 24.5) / 9.0) * 8));
+          phase = (t * 0.14) % 1;
+          const d = SIM.delay_curve[delayIdx];
+          document.getElementById("storyStep").textContent = "Step 3 of 4 · Delay Impact Calculator";
+          document.getElementById("storyMsg").textContent = d.hours <= 48
+            ? `After ${d.label}: ${d.float_pct}% still float — boat pickup (₹${d.est_recovery_cost_inr_kg}/kg) is self-funded by clean PA6 resale (₹${d.washed_resale_inr_kg}/kg).`
+            : `Wait ${d.label} and nets sink (${d.float_pct}% floating). Dive cost hits ₹${d.est_recovery_cost_inr_kg}/kg — CSR grant gap: ₹${d.csr_gap_inr_kg}/kg.`;
+        } else if (t >= 33.5 && t < 40.5) {
+          delayIdx = 1;
+          if (mode !== "forward") setMode("forward");
+          const skip = t >= 35.8;
+          state.cleared = skip ? [SIM.priority_zones[0].id] : [];
+          selectedZoneId = null;
+          phase = (t * 0.16) % 1;
+          const z = getActiveZone();
+          document.getElementById("storyStep").textContent = "Step 4 of 4 · Live Rerouting & Crew Log";
+          document.getElementById("storyMsg").textContent = skip
+            ? `Target #1 marked empty — crossed off & auto-rerouted to ${z.displayName} (${z.distNm} nm, ₹${z.estCost}).`
+            : `If divers check Target #1 and find nothing, one click removes it and snaps the route to the next best spot.`;
+        }
+        updateDispatchUI(); updateGuideCard(); render();
+      }
+      window.__setDemoTime = (t) => { demoRunning = false; capturePaused = true; applyDemoTime(t); };
+      window.__setThemeForCapture = (th) => setTheme(th);
+      window.__openReportForCapture = (on) => document.getElementById("reportModal").classList.toggle("show", on);
+      window.__switchRailTabForCapture = (name) => switchRailTab(name);
+
+      function loop(now) {
+        if (SIM && !capturePaused) {
+          if (demoRunning) {
+            const el = (now - demoStart) / 1000;
+            if (el >= 45) { demoRunning = false; document.getElementById("demoBtnText").textContent = "45s Story"; document.getElementById("demoIcon").innerHTML = '<use href="#i-play"/>'; }
+            else applyDemoTime(el);
+          } else if (!showIntro && !showOutro && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            phase = (phase + 0.0022) % 1;
+            render();
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      async function init() {
+          const [sim, coast, hotspots, obis] = await Promise.all([
+            fetch("data/sim_output.json").then(r => r.json()),
+            fetch("data/goa_coastline.geojson").then(r => r.json()),
+            fetch("data/goa_hotspots.json").then(r => r.json()),
+            fetch("data/obis_goa.json").then(r => r.json()),
+          ]);
+          SIM = sim; COAST = coast; HOTSPOTS = hotspots; OBIS = obis;
+          cacheMainland();
+          computeTrace(73.84, 15.27, "velsao", "Velsao–Mobor Beach (101 strandings)");
+          updateHeader(); updateGuideCard(); updateDispatchUI(); drawDataCharts();
+          resize(); render();
+          window.__JAAL_READY__ = true;
+          requestAnimationFrame(loop);
+        }
+
+        // ======================== EVENT WIRING ========================
+        window.addEventListener("resize", () => { resize(); render(); });
+        document.querySelectorAll(".seg-btn").forEach(b => b.addEventListener("click", () => {
+          demoRunning = false; capturePaused = false; showIntro = false; showOutro = false;
+          document.getElementById("storyBar").classList.remove("show");
+          if (b.dataset.mode === "hindcast") phase = 0;
+          setMode(b.dataset.mode); render();
+        }));
+        document.querySelectorAll(".rtab").forEach(b => b.addEventListener("click", () => switchRailTab(b.dataset.rtab)));
+
+        document.getElementById("selJetty").addEventListener("change", (e) => { launchJetty = e.target.value; updateDispatchUI(); render(); showToast(`Recalculated routes from ${e.target.selectedOptions[0].text}`); });
+        document.getElementById("selVessel").addEventListener("change", (e) => { vesselPref = e.target.value; updateDispatchUI(); render(); });
+        document.getElementById("delaySlider").addEventListener("input", (e) => { demoRunning = false; delayIdx = Number(e.target.value); setMode("delay"); updateDispatchUI(); render(); });
+
+        document.getElementById("btnMiss").addEventListener("click", () => {
+          const z = getActiveZone();
+          if (!z) return;
+          if (!state.cleared.includes(z.id)) state.cleared.push(z.id);
+          selectedZoneId = null; saveState(); setMode("forward"); updateDispatchUI(); render();
+          showToast(`Marked ${z.displayName} empty — rerouted live.`);
+        });
+        document.getElementById("btnRecover").addEventListener("click", () => {
+          const z = getActiveZone();
+          if (!z) return;
+          const ts = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          state.recovered.unshift({ id: z.id, name: z.displayName, kg: z.est_kg, cost: z.estCost, jetty: z.jettyName, lat: z.lat, lon: z.lon, ts });
+          selectedZoneId = null; saveState(); updateDispatchUI(); render();
+          showToast(`Logged ~${z.est_kg} kg recovered! Added to Log & CSV export.`);
+        });
+        document.getElementById("btnResetQueue").addEventListener("click", () => {
+          state.cleared = []; selectedZoneId = null; saveState(); updateDispatchUI(); render(); showToast("Skipped spots restored.");
+        });
+
+        const copyText = async (text, okMsg) => {
+          try { await navigator.clipboard.writeText(text); showToast(okMsg); }
+          catch { showToast("Copy ready — clipboard blocked by browser permissions."); }
+        };
+        document.getElementById("btnWhatsApp").addEventListener("click", () => {
+          const z = getActiveZone(); if (!z) return;
+          const txt = `UNTANGLE Rescue Dispatch\nTarget: ${z.displayName}\nGPS: https://maps.google.com/?q=${z.lat.toFixed(4)},${z.lon.toFixed(4)}\nFrom: ${z.jettyName} (${z.distNm} nm, ~${z.etaMin} min)\nBoat: ${z.vesselLabel} | Est: ~${z.est_kg} kg | Fuel: ₹${z.estCost}\n${z.warn ? "Alert: " + z.warn : "Sea State: Calm — Safe to launch"}\nData: Live Open-Meteo Goa physics`;
+          copyText(txt, "WhatsApp crew brief & Google Maps link copied!");
+        });
+        document.getElementById("btnCopyOrigin").addEventListener("click", () => {
+          if (!activeTrace.origin) return;
+          const [lon, lat] = activeTrace.origin;
+          copyText(`UNTANGLE 5-Day Origin Estimate\nAnchor: ${activeTrace.label}\nOrigin GPS: https://maps.google.com/?q=${lat.toFixed(4)},${lon.toFixed(4)}\nDrift: ~${activeTrace.kmShift.toFixed(0)} km from ${activeTrace.compass}`, "Origin GPS copied for patrol/NGO survey!");
+        });
+        document.getElementById("btnExportCsv").addEventListener("click", () => {
+          const header = "type,name,est_kg,cost_inr,jetty,lat,lon,time,notes\n";
+          const rows = [
+            ...state.recovered.map(r => `RECOVERED,"${r.name}",${r.kg},${r.cost},"${r.jetty}",${r.lat},${r.lon},"${r.ts}",""`),
+            ...state.reports.map(r => `REPORT,"${r.status}: ${r.netType}",${r.kg},0,"User Pin",${r.predLat.toFixed(4)},${r.predLon.toFixed(4)},"${r.ts}","${(r.note || '').replace(/"/g, "'")}"`),
+          ].join("\n");
+          const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+          const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "untangle_goa_log.csv"; a.click();
+          URL.revokeObjectURL(a.href); showToast("Downloaded untangle_goa_log.csv");
+        });
+        document.getElementById("btnCopyCsr").addEventListener("click", () => {
+          const kg = state.recovered.reduce((a, r) => a + r.kg, 0);
+          const cost = state.recovered.reduce((a, r) => a + r.cost, 0);
+          const gap = Math.max(0, cost - Math.round(kg * 105));
+          copyText(`UNTANGLE Verified Recovery Summary (Goa)\nTrips logged: ${state.recovered.length}\nTotal recovered: ~${kg} kg\nTotal op cost: ₹${cost} | Suggested CSR bridge: ₹${gap}\n(Round 1 PoC — illustrative verified-log template)`, "CSR receipt summary copied!");
+        });
+        document.getElementById("btnClearLog").addEventListener("click", () => {
+          state.recovered = []; state.reports = []; saveState(); updateDispatchUI(); render(); showToast("Session log cleared.");
+        });
+
+        // Theme & Layers
+        document.getElementById("btnTheme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+        document.querySelectorAll(".layer-toggle").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.layer;
+            layers[k] = !layers[k];
+            btn.classList.toggle("on", layers[k]);
+            btn.setAttribute("aria-pressed", String(layers[k]));
+            btn.querySelector(".chk").innerHTML = layers[k] ? '<svg width="9" height="9"><use href="#i-check"/></svg>' : "";
+            render();
+          });
+        });
+
+        // Demo Button
+        document.getElementById("btnAutoDemo").addEventListener("click", () => {
+          capturePaused = false;
+          demoRunning = !demoRunning;
+          document.getElementById("demoBtnText").textContent = demoRunning ? "Stop" : "45s Story";
+          document.getElementById("demoIcon").innerHTML = `<use href="#i-${demoRunning ? 'stop' : 'play'}"/>`;
+          if (demoRunning) { switchRailTab("dispatch"); demoStart = performance.now(); }
+          else { showIntro = false; showOutro = false; document.getElementById("storyBar").classList.remove("show"); render(); }
+        });
+
+        // Preset Trace Buttons
+        [["preVelsao", 73.84, 15.27, "velsao", "Velsao–Mobor Beach (101 strandings)"],
+        ["preGrande", 73.75, 15.35, "grande", "Grande Island Reef"],
+        ["preBaga", 73.71, 15.55, "baga", "Baga Beach"]].forEach(([id, lon, lat, key, lbl]) => {
+          document.getElementById(id).addEventListener("click", () => {
+            demoRunning = false; capturePaused = false;
+            document.querySelectorAll("#presetPills .chip-btn").forEach(c => c.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+            computeTrace(lon, lat, key, lbl); phase = 0; setMode("hindcast"); render();
+          });
+        });
+
+        // Report Modal
+        const closeModal = () => document.getElementById("reportModal").classList.remove("show");
+        document.getElementById("btnOpenReport").addEventListener("click", () => document.getElementById("reportModal").classList.add("show"));
+        document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+        document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+        document.getElementById("reportForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const [lat, lon] = document.getElementById("repPlace").value.split(",").map(Number);
+          const status = document.getElementById("repStatus").value;
+          const netType = document.getElementById("repType").value;
+          const kg = Math.max(5, Number(document.getElementById("repKg").value) || 80);
+          const note = document.getElementById("repNote").value.trim();
+          const anon = document.getElementById("repAnon").checked;
+          const [predLon, predLat] = predictForward24h(lon, lat);
+          const id = `U${Date.now().toString().slice(-4)}`;
+          state.reports.unshift({ id, status, netType, kg, note, anon, lat, lon, predLat, predLon, ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+          selectedZoneId = id; saveState(); closeModal(); setMode("forward"); switchRailTab("dispatch"); updateDispatchUI(); render();
+          showToast(`Report pinned! 24h drift estimated to ${predLat.toFixed(3)}°N, ${predLon.toFixed(3)}°E.`);
+        });
+
+        // Pan / Zoom / Hover / Click interactions
+        document.getElementById("btnZoomIn").addEventListener("click", () => { cam.zoom = Math.min(4, cam.zoom * 1.3); render(); });
+        document.getElementById("btnZoomOut").addEventListener("click", () => { cam.zoom = Math.max(0.85, cam.zoom / 1.3); render(); });
+        document.getElementById("btnZoomReset").addEventListener("click", () => { cam = { zoom: 0.94, panX: 16, panY: 22 }; render(); });
+
+        canvas.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          cam.zoom = Math.max(0.85, Math.min(4.2, cam.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+          render();
+        }, { passive: false });
+
+        canvas.addEventListener("pointerdown", (e) => {
+          dragging = true; dragMoved = false; dragStart = [e.clientX - cam.panX, e.clientY - cam.panY];
+          canvas.classList.add("dragging");
+        });
+        window.addEventListener("pointermove", (e) => {
+          const r = canvas.getBoundingClientRect();
+          if (dragging) {
+            const nx = e.clientX - dragStart[0], ny = e.clientY - dragStart[1];
+            if (Math.hypot(nx - cam.panX, ny - cam.panY) > 4) dragMoved = true;
+            cam.panX = nx; cam.panY = ny; render(); return;
+          }
+          // Hover tooltip
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          const hit = hitTargets.find(h => Math.hypot(h.x - mx, h.y - my) <= h.r);
+          const tip = document.getElementById("mapTip");
+          if (hit && mx > 0 && my > 0 && mx < r.width && my < r.height) {
+            document.getElementById("ttTitle").textContent = hit.title;
+            document.getElementById("ttSub").textContent = hit.sub;
+            tip.style.left = `${Math.min(r.width - 230, mx + 14)}px`;
+            tip.style.top = `${Math.max(12, my - 10)}px`;
+            tip.classList.add("show");
+          } else tip.classList.remove("show");
+        });
+        window.addEventListener("pointerup", (e) => {
+          if (!dragging) return;
+          dragging = false; canvas.classList.remove("dragging");
+          if (dragMoved || !SIM) return;
+          const r = canvas.getBoundingClientRect();
+          const mx = e.clientX - r.left, my = e.clientY - r.top;
+          if (mx < 0 || my < 0 || mx > r.width || my > r.height) return;
+
+          const hit = hitTargets.find(h => Math.hypot(h.x - mx, h.y - my) <= h.r);
+          if (hit && hit.zid) { selectedZoneId = hit.zid; setMode("forward"); updateDispatchUI(); render(); return; }
+
+          const [lon, lat] = unproj(mx, my, r.width, r.height);
+          if (lon >= BASE_BBOX.lonMin - 0.1 && lon <= BASE_BBOX.lonMax + 0.1 && lat >= BASE_BBOX.latMin - 0.1 && lat <= BASE_BBOX.latMax + 0.1) {
+            demoRunning = false; capturePaused = false; showIntro = false; showOutro = false;
+            document.getElementById("storyBar").classList.remove("show");
+            document.querySelectorAll("#presetPills .chip-btn").forEach(c => c.classList.remove("active"));
+            computeTrace(lon, lat, "custom", `Custom spot (${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E)`);
+            phase = 0; setMode("hindcast"); render();
+          }
+        });
+
+        // Keyboard shortcuts (power-user productivity!)
+        window.addEventListener("keydown", (e) => {
+          if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          if (e.key === "1") { setMode("forward"); render(); }
+          else if (e.key === "2") { phase = 0; setMode("hindcast"); render(); }
+          else if (e.key === "3") { setMode("delay"); render(); }
+          else if (e.key.toLowerCase() === "t") setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+          else if (e.key.toLowerCase() === "n") document.getElementById("reportModal").classList.add("show");
+          else if (e.key === "Escape") closeModal();
+        });
+
+        init().catch(err => {
+          console.error(err);
+          document.getElementById("guideTitle").textContent = "Serve via local HTTP to load live Goa data";
+        });
+      }) ();
+  </script>
+</body>
+
+</html>

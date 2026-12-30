@@ -1,0 +1,38 @@
+[Script Info]
+Title: Untangle — Goa Buildathon '27 Early Prototype Demo
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,39,&H00FFFFFF,&H00FFFFFF,&H1E2A170F,&H1E2A170F,-1,0,0,0,100,100,0.4,0,3,15,0,2,120,120,94,1
+Style: Hero,Segoe UI,44,&H00F8BD38,&H00F8BD38,&H142A170F,&H142A170F,-1,0,0,0,100,100,1.2,0,3,17,0,2,120,120,86,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.28,0:00:05.62,Default,,0,0,0,,{\fad(140,140)}Since 2024, 15.8 tonnes of ghost nets\Nhave been pulled out of Goa's waters.
+Dialogue: 0,0:00:05.83,0:00:08.71,Default,,0,0,0,,{\fad(140,140)}An estimated 5 tonnes or more\Nare still out there.
+Dialogue: 0,0:00:09.42,0:00:10.94,Hero,,0,0,0,,{\fad(140,140)}Meet Untangle.
+Dialogue: 0,0:00:11.40,0:00:15.54,Default,,0,0,0,,{\fad(140,140)}This is an early prototype — one small slice\Nof the data and workflow.
+Dialogue: 0,0:00:15.75,0:00:19.65,Default,,0,0,0,,{\fad(140,140)}It uses live ocean and wildlife data\Nto flag areas worth checking.
+Dialogue: 0,0:00:19.93,0:00:22.70,Default,,0,0,0,,{\fad(140,140)}These are leads,\Nand they aren't confirmed sightings.
+Dialogue: 0,0:00:22.95,0:00:25.52,Default,,0,0,0,,{\fad(140,140)}We start the real build in 36 hours.
+Dialogue: 0,0:00:25.71,0:00:27.11,Default,,0,0,0,,{\fad(140,140)}Let's head out from Cutbona.
+Dialogue: 0,0:00:27.32,0:00:32.15,Default,,0,0,0,,{\fad(140,140)}Live currents, wind, and waves update your\Ndistance, travel time, and fuel estimate.
+Dialogue: 0,0:00:32.40,0:00:35.33,Default,,0,0,0,,{\fad(140,140)}One tap copies the crew brief,\Nready for WhatsApp.
+Dialogue: 0,0:00:35.61,0:00:39.06,Default,,0,0,0,,{\fad(140,140)}Along Velsao, Varca, and Mobor,\Nwe see a cluster:
+Dialogue: 0,0:00:39.14,0:00:44.69,Default,,0,0,0,,{\fad(140,140)}61.2% of Goa's surveyed marine mammal strandings,\Nwith multiple threats involved.
+Dialogue: 0,0:00:44.90,0:00:49.25,Default,,0,0,0,,{\fad(140,140)}So we rewind 5 days of currents to estimate\Nwhere a net might have broken loose.
+Dialogue: 0,0:00:49.52,0:00:52.47,Default,,0,0,0,,{\fad(140,140)}Time matters. Slide from one day to thirty.
+Dialogue: 0,0:00:52.89,0:00:55.37,Default,,0,0,0,,{\fad(140,140)}The net sinks, it gets harder to recover,
+Dialogue: 0,0:00:55.47,0:00:59.44,Default,,0,0,0,,{\fad(140,140)}and recovery cost can overtake\Nwhat clean nylon would sell for.
+Dialogue: 0,0:00:59.78,0:01:04.65,Default,,0,0,0,,{\fad(140,140)}Spotted one? Report an 80-kilo PA6 gillnet,\Nanonymously.
+Dialogue: 0,0:01:05.03,0:01:10.50,Default,,0,0,0,,{\fad(140,140)}Log what you recover, check the CSR funding gap,\Nand export it all as a CSV.
+Dialogue: 0,0:01:10.71,0:01:13.89,Default,,0,0,0,,{\fad(140,140)}You can even compare Mormugao tide readings\Nagainst our model.
+Dialogue: 0,0:01:14.14,0:01:18.50,Default,,0,0,0,,{\fad(140,140)}This is just the start.\NIn 36 hours, we build the core.
+Dialogue: 0,0:01:18.78,0:01:25.30,Default,,0,0,0,,{\fad(140,140)}Next come WhatsApp bots, Sentinel-1 radar tracking,\NQR tags for nets, and recycling hubs across Goa.
+Dialogue: 0,0:01:25.52,0:01:26.94,Hero,,0,0,0,,{\fad(140,140)}This is Untangle.
+Dialogue: 0,0:01:27.11,0:01:29.56,Default,,0,0,0,,{\fad(140,140)}See you at Goa Buildathon '27.

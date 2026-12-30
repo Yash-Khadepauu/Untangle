@@ -1,0 +1,150 @@
+{
+  "total_duration": 91.331,
+  "tempo_main": 1.18,
+  "scenes": {
+    "hook_start": 0.0,
+    "meet_start": 9.282,
+    "proto_start": 11.343,
+    "wildlife_on": 16.301,
+    "wildlife_off": 25.453,
+    "dispatch_start": 25.665,
+    "cutbona_switch": 26.216,
+    "wa_toast": 32.53,
+    "wa_hide": 35.284,
+    "trace_start": 35.538,
+    "trace_complete": 48.589,
+    "delay_start": 49.436,
+    "delay_end": 59.521,
+    "report_open": 59.733,
+    "report_submit": 63.758,
+    "log_open": 65.114,
+    "data_open": 70.708,
+    "outro_start": 74.097,
+    "roadmap_start": 78.758,
+    "tile1": 79.013,
+    "tile2": 80.453,
+    "tile3": 82.106,
+    "tile4": 83.504,
+    "closing_start": 85.496,
+    "total": 91.331
+  },
+  "subtitles": [
+    {
+      "start": 0.28,
+      "end": 5.619,
+      "text": "Since 2024, 15.8 tonnes of ghost nets\nhave been pulled out of Goa's waters."
+    },
+    {
+      "start": 5.831,
+      "end": 8.712,
+      "text": "An estimated 5 tonnes or more\nare still out there."
+    },
+    {
+      "start": 9.422,
+      "end": 10.942,
+      "text": "Meet Untangle.",
+      "hero": true
+    },
+    {
+      "start": 11.403,
+      "end": 15.538,
+      "text": "This is an early prototype \u2014 one small slice\nof the data and workflow."
+    },
+    {
+      "start": 15.75,
+      "end": 19.648,
+      "text": "It uses live ocean and wildlife data\nto flag areas worth checking."
+    },
+    {
+      "start": 19.928,
+      "end": 22.699,
+      "text": "These are leads,\nand they aren't confirmed sightings."
+    },
+    {
+      "start": 22.953,
+      "end": 25.521,
+      "text": "We start the real build in 36 hours."
+    },
+    {
+      "start": 25.708,
+      "end": 27.106,
+      "text": "Let's head out from Cutbona."
+    },
+    {
+      "start": 27.318,
+      "end": 32.148,
+      "text": "Live currents, wind, and waves update your\ndistance, travel time, and fuel estimate."
+    },
+    {
+      "start": 32.403,
+      "end": 35.326,
+      "text": "One tap copies the crew brief,\nready for WhatsApp."
+    },
+    {
+      "start": 35.606,
+      "end": 39.055,
+      "text": "Along Velsao, Varca, and Mobor,\nwe see a cluster:"
+    },
+    {
+      "start": 39.14,
+      "end": 44.691,
+      "text": "61.2% of Goa's surveyed marine mammal strandings,\nwith multiple threats involved."
+    },
+    {
+      "start": 44.903,
+      "end": 49.25,
+      "text": "So we rewind 5 days of currents to estimate\nwhere a net might have broken loose."
+    },
+    {
+      "start": 49.521,
+      "end": 52.47,
+      "text": "Time matters. Slide from one day to thirty."
+    },
+    {
+      "start": 52.894,
+      "end": 55.369,
+      "text": "The net sinks, it gets harder to recover,"
+    },
+    {
+      "start": 55.47,
+      "end": 59.436,
+      "text": "and recovery cost can overtake\nwhat clean nylon would sell for."
+    },
+    {
+      "start": 59.775,
+      "end": 64.648,
+      "text": "Spotted one? Report an 80-kilo PA6 gillnet,\nanonymously."
+    },
+    {
+      "start": 65.03,
+      "end": 70.496,
+      "text": "Log what you recover, check the CSR funding gap,\nand export it all as a CSV."
+    },
+    {
+      "start": 70.708,
+      "end": 73.886,
+      "text": "You can even compare Mormugao tide readings\nagainst our model."
+    },
+    {
+      "start": 74.14,
+      "end": 78.504,
+      "text": "This is just the start.\nIn 36 hours, we build the core."
+    },
+    {
+      "start": 78.775,
+      "end": 85.301,
+      "text": "Next come WhatsApp bots, Sentinel-1 radar tracking,\nQR tags for nets, and recycling hubs across Goa."
+    },
+    {
+      "start": 85.521,
+      "end": 86.936,
+      "text": "This is Untangle.",
+      "hero": true
+    },
+    {
+      "start": 87.106,
+      "end": 89.564,
+      "text": "See you at Goa Buildathon '27."
+    }
+  ]
+}

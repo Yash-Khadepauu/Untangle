@@ -1,0 +1,25 @@
+# Local-only legacy drafts & third-party skill clones
+archive/
+_video_skill/
+ui-ux-pro-max-skill-main/
+
+# Build caches & temporary capture/render artifacts
+__pycache__/
+*.py[cod]
+node_modules/
+app/_verify/
+app/_frames/
+demo-video/_segs/
+demo-video/_qa/
+demo-video/_part*.mp4
+demo-video/_parts.txt
+demo-video/_mixed_master.wav
+demo-video/untangle_light_raw.mp4
+demo-video/ambient_bed.wav
+demo-video/voiceover_stitched.wav
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

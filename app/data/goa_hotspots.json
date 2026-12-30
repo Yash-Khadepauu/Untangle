@@ -1,0 +1,326 @@
+{
+  "meta": {
+    "generated_utc": "2026-12-30T19:56:12.748791+00:00",
+    "site_count": 22,
+    "precision_breakdown": {
+      "official_published": 5,
+      "published_gauge": 1,
+      "approximate_centroid": 15,
+      "derived_span": 1
+    },
+    "max_dist_to_osm_coast_km": 2.59,
+    "honesty_note": "Official published coordinates are distinguished from approximate beach/harbor centroids. Exact wreck micro-coordinates are intentionally NOT invented."
+  },
+  "sites": [
+    {
+      "id": "grande_island_east",
+      "name": "Grande Island / Ilha Grande (East Island)",
+      "category": "reef_island",
+      "lat": 15.349,
+      "lon": 73.7727,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "official_published",
+      "source": "NCSCM/MoEFCC islet record (15\u00b020'56.40\"N, 73\u00b046'21.72\"E)",
+      "notes": "Key coral/scuba ghost-net recovery hotspot off Mormugao peninsula; exact wreck micro-coordinates intentionally omitted.",
+      "dist_to_coast_km": 0.08
+    },
+    {
+      "id": "st_georges_west",
+      "name": "St. George's Island (West Grande Island / Lighthouse)",
+      "category": "reef_island",
+      "lat": 15.3533,
+      "lon": 73.7663,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "official_published",
+      "source": "NCSCM/MoEFCC islet record (15\u00b021'11.88\"N, 73\u00b045'58.68\"E)",
+      "notes": "Western main islet of St. George's / Grande Island group, carries the Grande Island Lighthouse.",
+      "dist_to_coast_km": 0.13
+    },
+    {
+      "id": "sail_rock",
+      "name": "Sail Rock",
+      "category": "reef_island",
+      "lat": 15.3495,
+      "lon": 73.7756,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "official_published",
+      "source": "NCSCM/MoEFCC islet record (15\u00b020'58.31\"N, 73\u00b046'32.19\"E)",
+      "notes": "Exposed rock islet just east/SSE of Grande Island; high wave/current snag hazard zone.",
+      "dist_to_coast_km": 0.19
+    },
+    {
+      "id": "malvan_marine_sanctuary",
+      "name": "Malvan Marine Sanctuary (Sindhudurg Fort core)",
+      "category": "mpa",
+      "lat": 16.042,
+      "lon": 73.4597,
+      "bbox_swne": [
+        16.0,
+        73.4167,
+        16.0833,
+        73.5
+      ],
+      "state": "Maharashtra",
+      "region": "Sindhudurg",
+      "coord_precision": "official_published",
+      "source": "Maharashtra Govt Notification PGS.1086/17724/F-5 (13 Apr 1987) & NCSCM Sindhudurg Fort (16\u00b002'31.20\"N, 73\u00b027'34.92\"E)",
+      "notes": "Maharashtra's first marine sanctuary (~29.12 sq km; core ~3.2 sq km). >4,020 kg ghost nets reported recovered by Vanashakti/MPCB/FSI.",
+      "dist_to_coast_km": 0.13
+    },
+    {
+      "id": "mormugao_tide_gauge",
+      "name": "Mormugao Tide Gauge (IOC marm / GLOSS 281)",
+      "category": "tide_gauge",
+      "lat": 15.4167,
+      "lon": 73.8,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "published_gauge",
+      "source": "BODC / PSMSL 1249 / IOC Sea Level Monitoring station code=marm (15\u00b025'N, 73\u00b048'E)",
+      "notes": "Primary live sea-level/pressure gauge used in ioc_marm_tide.json.",
+      "dist_to_coast_km": 0.58
+    },
+    {
+      "id": "cutbona_jetty",
+      "name": "Cutbona Fishing Jetty",
+      "category": "fishing_hub",
+      "lat": 15.159,
+      "lon": 73.9541,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "official_published",
+      "source": "Wikipedia (15\u00b009'32.5\"N, 73\u00b057'14.9\"E)",
+      "notes": "Largest South Goa mechanized trawler hub (Sal River); major documented ghost-net accumulation hotspot.",
+      "dist_to_coast_km": 1.11
+    },
+    {
+      "id": "malim_jetty",
+      "name": "Malim Fishing Jetty",
+      "category": "fishing_hub",
+      "lat": 15.5052,
+      "lon": 73.8339,
+      "state": "Goa",
+      "region": "North Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b030'19\"N, 73\u00b050'02\"E)",
+      "notes": "Primary North Goa mechanized trawler & purse-seiner hub (Mandovi River).",
+      "dist_to_coast_km": 2.59
+    },
+    {
+      "id": "vasco_khariwada_jetty",
+      "name": "Vasco / Khariwada Fishing Jetty",
+      "category": "fishing_hub",
+      "lat": 15.4005,
+      "lon": 73.8094,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b024'02\"N, 73\u00b048'34\"E)",
+      "notes": "Congested Mormugao/Vasco trawler hub close to Grande Island waters.",
+      "dist_to_coast_km": 0.1
+    },
+    {
+      "id": "chapora_jetty",
+      "name": "Chapora Jetty / Estuary",
+      "category": "fishing_hub",
+      "lat": 15.6061,
+      "lon": 73.7403,
+      "state": "Goa",
+      "region": "North Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Wikipedia (15\u00b036'22\"N, 73\u00b044'25\"E)",
+      "notes": "North Goa trawler & artisanal hub; sandbar restricts transit to high tide.",
+      "dist_to_coast_km": 0.09
+    },
+    {
+      "id": "betul_jetty",
+      "name": "Betul Fishing Hub (Sal Mouth)",
+      "category": "fishing_hub",
+      "lat": 15.1448,
+      "lon": 73.9582,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Wikipedia (15\u00b008'41\"N, 73\u00b057'30\"E)",
+      "notes": "Sal River mouth fishing hub opposite Mobor spit.",
+      "dist_to_coast_km": 0.94
+    },
+    {
+      "id": "talpona_jetty",
+      "name": "Talpona Estuary / Jetty",
+      "category": "fishing_hub",
+      "lat": 14.9825,
+      "lon": 74.0414,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (14\u00b058'57\"N, 74\u00b002'29\"E)",
+      "notes": "Canacona fishing hub immediately north of Galgibaga turtle nesting beach.",
+      "dist_to_coast_km": 0.25
+    },
+    {
+      "id": "baga_beach",
+      "name": "Baga Beach",
+      "category": "coastal_beach",
+      "lat": 15.5569,
+      "lon": 73.7516,
+      "state": "Goa",
+      "region": "North Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Beach-on-map / GeoView (15\u00b033'28\"N, 73\u00b045'05\"E)",
+      "notes": "High-footfall North Goa beach with growing ghost-net cleanup demand.",
+      "dist_to_coast_km": 0.15
+    },
+    {
+      "id": "morjim_beach",
+      "name": "Morjim Beach",
+      "category": "beach_nesting",
+      "lat": 15.6295,
+      "lon": 73.7358,
+      "state": "Goa",
+      "region": "North Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b037'46\"N, 73\u00b044'09\"E)",
+      "notes": "Designated Olive Ridley turtle nesting beach (Nov-Apr overlap with peak fishing).",
+      "dist_to_coast_km": 0.73
+    },
+    {
+      "id": "mandrem_beach",
+      "name": "Mandrem Beach",
+      "category": "beach_nesting",
+      "lat": 15.6601,
+      "lon": 73.7137,
+      "state": "Goa",
+      "region": "North Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b039'36\"N, 73\u00b042'49\"E)",
+      "notes": "Designated Olive Ridley turtle nesting beach.",
+      "dist_to_coast_km": 0.28
+    },
+    {
+      "id": "agonda_beach",
+      "name": "Agonda Beach",
+      "category": "beach_nesting",
+      "lat": 15.0411,
+      "lon": 73.9882,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b002'28\"N, 73\u00b059'18\"E)",
+      "notes": "Designated Olive Ridley turtle nesting beach in Canacona.",
+      "dist_to_coast_km": 0.92
+    },
+    {
+      "id": "galgibaga_beach",
+      "name": "Galgibaga Beach",
+      "category": "beach_nesting",
+      "lat": 14.9658,
+      "lon": 74.0463,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (14\u00b057'57\"N, 74\u00b002'47\"E)",
+      "notes": "Designated Olive Ridley turtle nesting beach in southern Goa.",
+      "dist_to_coast_km": 0.76
+    },
+    {
+      "id": "benaulim_beach",
+      "name": "Benaulim Beach",
+      "category": "coastal_beach",
+      "lat": 15.2533,
+      "lon": 73.92,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b015'12\"N, 73\u00b055'12\"E)",
+      "notes": "Active ramponkar union beach, O.A.S.I.S. rescue hub, and documented ghost-net cleanup hotspot.",
+      "dist_to_coast_km": 1.86
+    },
+    {
+      "id": "velsao_beach",
+      "name": "Velsao Beach",
+      "category": "stranding_zone",
+      "lat": 15.3545,
+      "lon": 73.884,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b021'16\"N, 73\u00b053'02\"E)",
+      "notes": "Northern anchor of the Velsao-Varca-Mobor marine mammal stranding zone.",
+      "dist_to_coast_km": 0.83
+    },
+    {
+      "id": "varca_beach",
+      "name": "Varca Beach",
+      "category": "stranding_zone",
+      "lat": 15.2209,
+      "lon": 73.929,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "GeoNames (15\u00b013'15\"N, 73\u00b055'44\"E)",
+      "notes": "Central beach of the Velsao-Varca-Mobor marine mammal stranding zone.",
+      "dist_to_coast_km": 1.13
+    },
+    {
+      "id": "mobor_beach",
+      "name": "Mobor Beach",
+      "category": "stranding_zone",
+      "lat": 15.1573,
+      "lon": 73.9463,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Wikipedia (15\u00b009'26\"N, 73\u00b056'47\"E)",
+      "notes": "Southern spit anchor of the Velsao-Varca-Mobor stranding zone at Sal River mouth.",
+      "dist_to_coast_km": 0.49
+    },
+    {
+      "id": "velsao_varca_mobor_zone",
+      "name": "Velsao-Varca-Mobor Stranding Corridor",
+      "category": "stranding_zone",
+      "lat": 15.2559,
+      "lon": 73.9151,
+      "corridor_coords": [
+        [
+          15.3545,
+          73.884
+        ],
+        [
+          15.2533,
+          73.92
+        ],
+        [
+          15.2209,
+          73.929
+        ],
+        [
+          15.1573,
+          73.9463
+        ]
+      ],
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "derived_span",
+      "source": "Derived from Velsao/Benaulim/Varca/Mobor centroids; stranding count per WII baseline reported Dec 2026 (101 of 167 marine mammal strandings, Apr 2024-Dec 2025)",
+      "notes": "Causal split between ghost nets, active bycatch, and vessel strikes is NOT published.",
+      "dist_to_coast_km": 1.5
+    },
+    {
+      "id": "bogmalo_beach",
+      "name": "Bogmalo Beach",
+      "category": "coastal_beach",
+      "lat": 15.3694,
+      "lon": 73.8327,
+      "state": "Goa",
+      "region": "South Goa",
+      "coord_precision": "approximate_centroid",
+      "source": "Mapcarta / OSM (15\u00b022'10\"N, 73\u00b049'58\"E)",
+      "notes": "Scuba departure bay & ghost-net recovery staging area near Grande Island.",
+      "dist_to_coast_km": 0.18
+    }
+  ]
+}
