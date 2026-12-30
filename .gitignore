@@ -1,22 +1,18 @@
-# Local-only legacy drafts & third-party skill clones
+# Keep non-app deliverables & local tools out of Git (files stay safe locally)
+docs/
+demo-video/
 archive/
 _video_skill/
 ui-ux-pro-max-skill-main/
+app/scripts/capture_demo.mjs
+app/scripts/export_light.mjs
 
-# Build caches & temporary capture/render artifacts
+# Build caches & temporary artifacts
 __pycache__/
 *.py[cod]
 node_modules/
 app/_verify/
 app/_frames/
-demo-video/_segs/
-demo-video/_qa/
-demo-video/_part*.mp4
-demo-video/_parts.txt
-demo-video/_mixed_master.wav
-demo-video/untangle_light_raw.mp4
-demo-video/ambient_bed.wav
-demo-video/voiceover_stitched.wav
 
 # OS & editor files
 .DS_Store
